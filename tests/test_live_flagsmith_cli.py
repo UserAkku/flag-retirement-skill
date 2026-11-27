@@ -3,7 +3,9 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import unittest
+from pathlib import Path
 from urllib.parse import urlsplit
 
 
@@ -89,6 +91,39 @@ class LiveFlagsmithCLITests(unittest.TestCase):
                 except ValueError:
                     self.fail("Flag output did not contain a supported identity-overrides count")
                 self.assertGreater(count, 0, "Expected at least one identity override for the unsafe demo flag")
+
+    def test_collector_reads_flags_without_claiming_safety(self):
+        collector = Path(__file__).resolve().parents[1] / "scripts" / "collect_flagsmith.py"
+        for name in ("new_checkout", "targeted_pricing"):
+            with self.subTest(scenario="ordinary" if name == "new_checkout" else "targeted"):
+                try:
+                    env = dict(os.environ, FLAG_RETIREMENT_CLI=self.cli)
+                    run = subprocess.run([sys.executable, str(collector), name], env=env, stdin=subprocess.DEVNULL,
+                                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=70, check=False)
+                except (OSError, subprocess.TimeoutExpired):
+                    self.fail("Live collector process did not complete")
+                self.assertTrue(run.returncode == 0, "Live collector failed; check local configuration privately")
+                # CLI and application secrets must not appear even in error output.
+                for key, value in env.items():
+                    if ("TOKEN" in key or "API_KEY" in key or key == "FLAGSMITH_ENVIRONMENT") and value:
+                        self.assertTrue(value not in run.stdout and value not in run.stderr,
+                                        "Sensitive environment value appeared in collector output")
+                try:
+                    result = json.loads(run.stdout)
+                except (TypeError, json.JSONDecodeError):
+                    self.fail("Live collector returned invalid JSON")
+                self.assertTrue(isinstance(result, dict) and result.get("status") == "partial", "Expected a partial observation")
+                self.assertTrue("eligible" not in result, "Collector must not claim cleanup eligibility")
+                unknown = result.get("unknown")
+                self.assertTrue(isinstance(unknown, list) and "inbound and outbound dependencies" in unknown,
+                                "Collector must disclose uninspected dependencies")
+                blockers = result.get("blockers")
+                self.assertTrue(isinstance(blockers, list) and len(blockers) > 0,
+                                "Collector must report the incomplete evidence blocker")
+                if name == "targeted_pricing":
+                    count = result.get("observations", {}).get("reported_identity_overrides_count")
+                    self.assertTrue(type(count) is int and count > 0, "Expected a nonzero reported identity override")
+                    self.assertTrue(any("nonzero" in item for item in blockers), "Expected a positive-override blocker")
 
 
 if __name__ == "__main__":
