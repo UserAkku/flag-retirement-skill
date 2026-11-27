@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flag retirement demo</title></head>
+  <body>
+    <h1>Flag retirement demo</h1>
+    <p>This page uses the real Flagsmith browser SDK. Use an isolated test environment only.</p>
+    <form id="settings">
+      <label>Public SDK environment key <input name="environment" required autocomplete="off"></label><br>
+      <label>Flags API URL <input name="api" value="http://localhost:8000/api/v1/" required type="url"></label><br>
+      <label>Optional demo identity <input name="identity" autocomplete="off"></label><br>
+      <button>Connect</button>
+    </form>
+    <p id="status" role="status">Not connected.</p>
+    <ul id="result"></ul>
+    <script src="/flagsmith.js"></script>
+    <script type="module" src="/browser.js"></script>
+  </body>
+</html>

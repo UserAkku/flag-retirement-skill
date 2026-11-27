@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Conservative evidence checklist, not a Flagsmith client or safety guarantee.
+
+The caller must gather and independently verify each claim. Read JSON from stdin;
+print only fixed diagnostic messages, never the input (which may contain secrets).
+See scripts/EVIDENCE.md for the required fields and their meaning.
+"""
+import json
+import sys
+
+
+def assess(data):
+    """Return independent edit and archival checklists; absent facts fail closed."""
+    if not isinstance(data, dict):
+        return {"edit": {"eligible": False, "blockers": ["Evidence must be a JSON object."]},
+                "archive": {"eligible": False, "blockers": ["Evidence must be a JSON object."]}}
+
+    edit = []
+    def require(obj, field, expected, label, out=edit):
+        # Identity, not truthiness/equality: 0 and 1 must not pass boolean gates.
+        if not isinstance(obj, dict) or obj.get(field) is not expected:
+            out.append(label)
+
+    flag = data.get("flag")
+    scope = data.get("scope")
+    repo = data.get("repository")
+    if not isinstance(flag, dict):
+        flag = {}
+    if not isinstance(scope, dict):
+        scope = {}
+    if not isinstance(repo, dict):
+        repo = {}
+
+    if flag.get("purpose") != "temporary_release":
+        edit.append("Flag must be confirmed as a temporary release flag.")
+    require(flag, "purpose_confirmed", True, "Flag purpose must be explicitly confirmed.")
+    intended = flag.get("intended_value")
+    if type(intended) is not bool:
+        edit.append("Intended retained behavior must be an explicit boolean.")
+    require(flag, "intended_value_confirmed", True, "Intended retained behavior must be explicitly confirmed.")
+    for field, label in (
+        ("exists", "Flag existence must be verified."),
+        ("not_archived", "Flag must be confirmed not archived."),
+        ("boolean_only", "Flag must be confirmed boolean-only."),
+        ("no_variants_or_remote_config", "Variants and remote configuration must be ruled out."),
+        ("no_permanent_or_operational_purpose", "Permanent and operational purposes must be ruled out."),
+    ):
+        require(flag, field, True, label)
+
+    require(scope, "critical_environments_complete", True, "Critical environment inventory must be confirmed complete.")
+    require(scope, "consumers_complete", True, "Consumer inventory must be confirmed complete.")
+    require(scope, "provenance_recorded", True, "Evidence sources, scope and timestamps must be recorded.")
+    require(scope, "snapshot_current", True, "Evidence freshness must be confirmed.")
+    environments = scope.get("environments")
+    if (not isinstance(environments, list) or not environments or
+            any(not isinstance(x, dict) for x in environments)):
+        edit.append("At least one fully inspected critical environment is required.")
+        environments = []
+    names = [e.get("name") for e in environments]
+    if environments and (any(not isinstance(n, str) or not n.strip() for n in names) or len(set(n for n in names if isinstance(n, str))) != len(names)):
+        edit.append("Environment names must be present and unique.")
+    for env in environments:
+        # Never include arbitrary environment names in output.
+        for field, label in (
+            ("read_complete", "Environment inspection must be complete and paginated."),
+            ("no_segment_overrides", "Segment overrides must be ruled out."),
+            ("no_identity_overrides", "Identity overrides must be ruled out."),
+            ("no_dependencies", "Inbound and outbound dependencies must be ruled out."),
+            ("no_active_experiment", "Active experiments must be ruled out."),
+            ("no_pending_changes", "Scheduled and pending changes must be ruled out."),
+        ):
+            require(env, field, True, label)
+        if type(intended) is not bool or type(env.get("enabled")) is not bool or env["enabled"] is not intended:
+            edit.append("Every critical environment must serve the confirmed boolean behavior.")
+
+    require(repo, "scan_complete", True, "Repository scan coverage must be complete.")
+    require(repo, "supported_direct_boolean_only", True, "Only supported direct boolean usage may be automatically changed.")
+    require(repo, "no_dynamic_or_unresolved_references", True, "Dynamic and unresolved references must be ruled out.")
+    revision = repo.get("revision")
+    if not isinstance(revision, str) or not revision.strip() or revision != repo.get("scanned_revision"):
+        edit.append("Scanned repository revision must match the intended revision.")
+
+    archive = []
+    state = data.get("archive") if isinstance(data.get("archive"), dict) else {}
+    # Eligibility for archival is stricter and includes all current edit checks.
+    if edit:
+        archive.append("Current flag and scope checks must pass before archival.")
+    for field, label in (
+        ("pr_merged", "Cleanup PR merge must be verified."),
+        ("all_consumers_deployed", "Deployment to all declared consumers must be verified."),
+        ("post_deploy_reference_scan_complete", "Post-deployment reference coverage must be complete."),
+        ("no_remaining_references", "No remaining references must be verified within declared scope."),
+        ("usage_coverage_complete", "Usage evidence coverage must be verified; missing analytics is unknown."),
+        ("no_remaining_usage", "No remaining usage must be established from covered evidence."),
+        ("fresh_state_rechecked", "Current flag state must be freshly rechecked."),
+        ("explicit_archive_approval", "Explicit archive approval is required."),
+    ):
+        require(state, field, True, label, archive)
+    old_fp, new_fp = state.get("planned_fingerprint"), state.get("current_fingerprint")
+    if not isinstance(old_fp, str) or not old_fp.strip() or old_fp != new_fp:
+        archive.append("Flag state fingerprint is missing or changed; reassess.")
+
+    # Repeated environment failures are a single useful diagnostic, not a leak of names.
+    edit = list(dict.fromkeys(edit))
+    archive = list(dict.fromkeys(archive))
+    return {"edit": {"eligible": not edit, "blockers": edit},
+            "archive": {"eligible": not archive, "blockers": archive},
+            "notice": "Conditional checklist only: the caller must verify the truth, scope, freshness and provenance of every input; this tool does not contact Flagsmith or prove safety."}
+
+
+def main():
+    try:
+        data = json.load(sys.stdin)
+    except (ValueError, UnicodeError):
+        print(json.dumps({"error": "Invalid JSON input."}))
+        return 2
+    result = assess(data)
+    print(json.dumps(result, indent=2))
+    return 0 if result["edit"]["eligible"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
