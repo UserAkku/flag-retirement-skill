@@ -21,10 +21,10 @@ npm ci
 npm test
 ```
 
-The demo's unit tests use a fake client. The optional live SDK test requires a disposable Flagsmith environment and its public SDK key; see [demo/README.md](demo/README.md). No management credentials belong in the repository. [scripts/EVIDENCE.md](scripts/EVIDENCE.md) describes the checklist's input and limitations. Exit status 0 only means the supplied edit checklist passed; it does not authorize or verify an archive.
+The demo's unit tests use a fake client. The optional live SDK test requires a disposable Flagsmith environment and its public SDK key; see [demo/README.md](demo/README.md). No management credentials belong in the repository. [scripts/EVIDENCE.md](scripts/EVIDENCE.md) describes the checklist's input and limitations. Exit status 0 only means the supplied edit checklist passed; it does not authorize or verify an archive. The optional [read-only CLI collector](docs/collector.md) reports partial observations and known unknowns; it cannot determine retirement readiness.
 
 ## Current evidence and limitations
 
-The [implementation plan](IMPLEMENTATION_PLAN.md) documents product reasoning, scope, safety gates and remaining work. [Forward test](docs/forward-test.md) records a limited contributor exercise, not an independent model evaluation or a complete integration test. Real-world consumer coverage, behavior across SDKs and agent reliability are not established. Report actual commands, versions and outcomes rather than substituting mocks for live verification.
+The [implementation plan](IMPLEMENTATION_PLAN.md) documents product reasoning, scope, safety gates and remaining work. [Integration results](docs/integration-results.md) and [forward test](docs/forward-test.md) describe what was actually exercised. These are not an independent model evaluation or a complete end-to-end retirement. Real-world consumer coverage, behavior across SDKs and agent reliability are not established. Report actual commands, versions and outcomes rather than substituting mocks for live verification.
 
 Hackathon target: [Toggle Wars](https://www.wemakedevs.org/hackathons/flagsmith), Track 04, with Track 02 as a possible secondary entry. No submission or demo video has been completed yet.

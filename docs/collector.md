@@ -1,0 +1,14 @@
+# Partial Flagsmith CLI observation
+
+`scripts/collect_flagsmith.py` is a read-only helper for one literal feature in one configured Flagsmith environment. It calls `flagsmith feature get` and `flagsmith flag get` with `--no-input --json`, checks that both responses refer to the selected feature, and prints only the observed default enabled state and any recognized reported segment/identity override counts. Unknown or mismatched feature identity stops collection. Positive counts are blockers. Zero counts are **not** proof of no overrides or complete inspection. Data outside the two responses—including dependencies, experiments, scheduled changes, other environments, consumer inventory and deployed code—remains unknown. The output cannot establish cleanup or archive eligibility and cannot be copied wholesale into `assess_evidence.py`.
+
+Configure an authenticated Flagsmith CLI environment before running the helper. It never reads credentials from files itself, prints command output or errors, or persists input. Do not paste credentials in chat or commit them. Supply:
+
+- `FLAGSMITH_API_URL`: explicit HTTPS URL, or HTTP only on `localhost`, `127.0.0.1`, or `::1`; userinfo, query and fragments are disallowed.
+- `FLAGSMITH_PROJECT` and `FLAGSMITH_ENVIRONMENT`: your chosen project and environment, as documented for the CLI. The environment identifier is kept out of the generated output.
+- A CLI-authenticated credential appropriate for that host with read access; use a disposable instance for demo work.
+- Optionally, `FLAG_RETIREMENT_CLI` pointing to the installed CLI executable; defaults to `flagsmith` on `PATH`.
+
+Then run `python3 scripts/collect_flagsmith.py new_checkout`. The argument must be a single literal name containing letters, digits, underscores or hyphens, starting with a letter, digit or underscore. Use the exact feature name in your own environment. CLI calls have 30-second timeouts and errors are sanitized. Exit status 0 means **partial data was returned**, not that the flag is safe; status 1 indicates no usable observation.
+
+The helper does not print the input feature, instance, project or environment, so the operator must separately record those scopes and evidence provenance securely. It explicitly passes API URL, project and environment to the CLI to avoid conflicting local configuration. Consequently the environment identifier can be visible to other local processes in process arguments while the CLI is running. It inherits the caller's environment and Flagsmith CLI configuration, including credentials. Even with URL validation, use the correct account and isolate your own environment. JSON schema/CLI behavior can vary by version; absent or unknown data is reported as unknown. Automated offline tests use a fake executable solely to test parsing and error handling. A real instance run is separately required to validate integration.

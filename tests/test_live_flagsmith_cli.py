@@ -61,7 +61,9 @@ class LiveFlagsmithCLITests(unittest.TestCase):
         # Do not print command output, exception details, environment or credentials.
         # --no-input prevents browser/auth prompts. These are read-only operations.
         try:
-            result = subprocess.run([self.cli, "--no-input", "--json", kind, "get", name],
+            result = subprocess.run([self.cli, "--no-input", "--json", "--api-url", os.environ["FLAGSMITH_API_URL"],
+                                     "--project", os.environ["FLAGSMITH_PROJECT"], "--environment", os.environ["FLAGSMITH_ENVIRONMENT"],
+                                     kind, "get", name],
                                     stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                     text=True, timeout=30, check=False)
         except (OSError, subprocess.TimeoutExpired):
