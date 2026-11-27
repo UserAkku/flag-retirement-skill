@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.js",
+    "test:live": "node --test integration/live.test.js",
     "start": "node server.js"
   },
   "dependencies": {
