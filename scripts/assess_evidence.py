@@ -22,14 +22,25 @@ def assess(data):
             out.append(label)
 
     flag = data.get("flag")
+    target = data.get("target")
     scope = data.get("scope")
     repo = data.get("repository")
     if not isinstance(flag, dict):
         flag = {}
+    if not isinstance(target, dict):
+        target = {}
     if not isinstance(scope, dict):
         scope = {}
     if not isinstance(repo, dict):
         repo = {}
+
+    for field in ("instance", "project", "feature"):
+        expected = target.get(field)
+        observed = target.get("observed_" + field)
+        if (not isinstance(expected, str) or not expected.strip() or
+                not isinstance(observed, str) or expected != observed):
+            edit.append("Requested and observed instance, project and feature identifiers must match.")
+            break
 
     if flag.get("purpose") != "temporary_release":
         edit.append("Flag must be confirmed as a temporary release flag.")
@@ -61,6 +72,9 @@ def assess(data):
         edit.append("Environment names must be present and unique.")
     for env in environments:
         # Never include arbitrary environment names in output.
+        if any(not isinstance(env.get(field), str) or not env[field].strip() or env[field] != target.get(field)
+               for field in ("instance", "project", "feature")):
+            edit.append("Every environment observation must be bound to the requested instance, project and feature.")
         for field, label in (
             ("read_complete", "Environment inspection must be complete and paginated."),
             ("no_segment_overrides", "Segment overrides must be ruled out."),
@@ -87,6 +101,8 @@ def assess(data):
         archive.append("Current flag and scope checks must pass before archival.")
     for field, label in (
         ("pr_merged", "Cleanup PR merge must be verified."),
+        ("cleanup_diff_reviewed", "Cleanup diff review must be verified."),
+        ("required_checks_passed", "Required cleanup checks must have passed."),
         ("all_consumers_deployed", "Deployment to all declared consumers must be verified."),
         ("post_deploy_reference_scan_complete", "Post-deployment reference coverage must be complete."),
         ("no_remaining_references", "No remaining references must be verified within declared scope."),
@@ -99,6 +115,9 @@ def assess(data):
     old_fp, new_fp = state.get("planned_fingerprint"), state.get("current_fingerprint")
     if not isinstance(old_fp, str) or not old_fp.strip() or old_fp != new_fp:
         archive.append("Flag state fingerprint is missing or changed; reassess.")
+    merged, tested = state.get("merged_revision"), state.get("tested_revision")
+    if not isinstance(merged, str) or not merged.strip() or merged != tested:
+        archive.append("Verified test revision must match the merged cleanup revision.")
 
     # Repeated environment failures are a single useful diagnostic, not a leak of names.
     edit = list(dict.fromkeys(edit))

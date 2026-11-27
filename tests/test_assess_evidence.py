@@ -11,20 +11,23 @@ from assess_evidence import assess
 
 def valid():
     return {
+        "target": {"instance": "local-demo", "project": "project-1", "feature": "checkout",
+                   "observed_instance": "local-demo", "observed_project": "project-1", "observed_feature": "checkout"},
         "flag": {"purpose": "temporary_release", "purpose_confirmed": True,
                  "intended_value": True, "intended_value_confirmed": True,
                  "exists": True, "not_archived": True, "boolean_only": True,
                  "no_variants_or_remote_config": True, "no_permanent_or_operational_purpose": True},
         "scope": {"critical_environments_complete": True, "consumers_complete": True,
                   "provenance_recorded": True, "snapshot_current": True,
-                  "environments": [{"name": "production", "read_complete": True, "enabled": True,
+                  "environments": [{"name": "production", "instance": "local-demo", "project": "project-1", "feature": "checkout", "read_complete": True, "enabled": True,
                                     "no_segment_overrides": True, "no_identity_overrides": True,
                                     "no_dependencies": True, "no_active_experiment": True,
                                     "no_pending_changes": True}]},
         "repository": {"scan_complete": True, "supported_direct_boolean_only": True,
                        "no_dynamic_or_unresolved_references": True,
                        "revision": "abc123", "scanned_revision": "abc123"},
-        "archive": {"pr_merged": True, "all_consumers_deployed": True,
+        "archive": {"pr_merged": True, "cleanup_diff_reviewed": True, "required_checks_passed": True,
+                    "merged_revision": "merge123", "tested_revision": "merge123", "all_consumers_deployed": True,
                     "post_deploy_reference_scan_complete": True, "no_remaining_references": True,
                     "usage_coverage_complete": True, "no_remaining_usage": True,
                     "fresh_state_rechecked": True, "explicit_archive_approval": True,
@@ -98,6 +101,24 @@ class EvidenceTests(unittest.TestCase):
         data = valid()
         data["flag"]["purpose"] = "kill_switch"
         self.assertFalse(assess(data)["edit"]["eligible"])
+
+    def test_wrong_or_missing_target_cannot_be_assessed(self):
+        for name in ("instance", "project", "feature"):
+            data = valid()
+            data["target"]["observed_" + name] = "other"
+            self.assertFalse(assess(data)["edit"]["eligible"])
+            data = valid()
+            data["scope"]["environments"][0][name] = "other"
+            self.assertFalse(assess(data)["edit"]["eligible"])
+            data = valid()
+            del data["target"][name]
+            self.assertFalse(assess(data)["edit"]["eligible"])
+
+    def test_wrong_tested_revision_blocks_archive_only(self):
+        data = valid()
+        data["archive"]["tested_revision"] = "different"
+        self.assertTrue(assess(data)["edit"]["eligible"])
+        self.assertFalse(assess(data)["archive"]["eligible"])
 
     def test_cli_never_echoes_arbitrary_input_and_invalid_json_fails(self):
         script = Path(__file__).resolve().parents[1] / "scripts" / "assess_evidence.py"

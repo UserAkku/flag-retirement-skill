@@ -8,6 +8,14 @@ Every gate requires JSON `true` exactly; absent, `null`, `false`, `1`, or a stri
 
 ```json
 {
+  "target": {
+    "instance": "local-demo",
+    "project": "project-1",
+    "feature": "checkout",
+    "observed_instance": "local-demo",
+    "observed_project": "project-1",
+    "observed_feature": "checkout"
+  },
   "flag": {
     "purpose": "temporary_release",
     "purpose_confirmed": true,
@@ -26,6 +34,9 @@ Every gate requires JSON `true` exactly; absent, `null`, `false`, `1`, or a stri
     "snapshot_current": true,
     "environments": [{
       "name": "production",
+      "instance": "local-demo",
+      "project": "project-1",
+      "feature": "checkout",
       "read_complete": true,
       "enabled": true,
       "no_segment_overrides": true,
@@ -44,6 +55,10 @@ Every gate requires JSON `true` exactly; absent, `null`, `false`, `1`, or a stri
   },
   "archive": {
     "pr_merged": true,
+    "cleanup_diff_reviewed": true,
+    "required_checks_passed": true,
+    "merged_revision": "example-merge-commit",
+    "tested_revision": "example-merge-commit",
     "all_consumers_deployed": true,
     "post_deploy_reference_scan_complete": true,
     "no_remaining_references": true,
@@ -60,6 +75,7 @@ Every gate requires JSON `true` exactly; absent, `null`, `false`, `1`, or a stri
 This is an illustrative shape only, not real evidence. In particular:
 
 - `purpose` and `intended_value` are human-confirmed declarations, not inferences from a stale label. `enabled` is the observed `hasFeature` result only after all targeting and other behavioral complications are ruled out. All declared critical environments must agree with the intended boolean.
+- `target` binds requested and observed instance/project/feature strings, and each environment observation repeats the same identifiers. This catches mismatched input fields only; it does not verify actual API provenance or make strings authoritative.
 - `critical_environments_complete`, `consumers_complete`, `scan_complete` and `read_complete` assert actual coverage, including permissions, pagination, all relevant environments, branches, repositories and deployments as appropriate. Missing access is unknown. The helper cannot verify inventories or an undeclared environment.
 - `provenance_recorded` and `snapshot_current` assert the caller recorded and checked actual sources, timestamps and scope. The helper does not inspect or validate those records. Do not set these merely because a local file exists.
 - `no_dependencies` covers both inbound and outbound dependencies. Flagsmith-specific checks require verified CLI/API compatibility; unavailable checks are unknown. `no_pending_changes` includes scheduled and pending changes. An empty list must not be inferred from failed or incomplete queries.
@@ -67,5 +83,6 @@ This is an illustrative shape only, not real evidence. In particular:
 - `usage_coverage_complete` and `no_remaining_usage` require positive evidence with adequate telemetry coverage and a suitable observation window. Disabled, delayed or absent analytics cannot establish zero usage. There may be no way to establish these for some teams; archive must then remain blocked.
 - Fingerprints must come from a canonical digest of all relevant freshly re-read flag settings and scope, not an arbitrary matching label. The helper only compares strings and cannot confirm fingerprint quality or freshness.
 - Archive authorization must follow actual merge and verified deployments, a fresh state check and a separate explicit human decision. This checklist never performs archival. Flagsmith archive is project-wide and does not prove applications stopped receiving/using the flag.
+- `cleanup_diff_reviewed` and `required_checks_passed` require independently verified reviewer/check results for the merged cleanup revision. This conservative helper requires `tested_revision` to match `merged_revision` exactly. If CI only tested a pre-merge SHA, or equivalence cannot be demonstrated by testing the merge commit, report the checks as unavailable and stop instead of inventing an identity match.
 
 For a pre-cleanup assessment omit `archive` or leave its fields unknown; archival remains blocked. Rebuild fresh evidence after deployment before considering archival. Verify the helper and skill using `python3 -m unittest discover -s tests -v`.
