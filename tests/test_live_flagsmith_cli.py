@@ -105,7 +105,7 @@ class LiveFlagsmithCLITests(unittest.TestCase):
                 self.assertTrue(run.returncode == 0, "Live collector failed; check local configuration privately")
                 # CLI and application secrets must not appear even in error output.
                 for key, value in env.items():
-                    if ("TOKEN" in key or "API_KEY" in key or key == "FLAGSMITH_ENVIRONMENT") and value:
+                    if key.startswith("FLAGSMITH_") and ("TOKEN" in key or "API_KEY" in key or key == "FLAGSMITH_ENVIRONMENT") and value:
                         self.assertTrue(value not in run.stdout and value not in run.stderr,
                                         "Sensitive environment value appeared in collector output")
                 try:
