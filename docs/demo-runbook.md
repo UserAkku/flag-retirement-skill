@@ -4,7 +4,7 @@ This is a proposed recording outline, not a claim that a video has been recorded
 
 ## Before recording
 
-1. Use a disposable Flagsmith instance and a test-only project. Confirm that CLI authentication and the relevant project/environment context work without displaying or recording any credentials. The live CLI smoke-test prerequisites and limitations are in [cli-live-test.md](cli-live-test.md).
+1. Use a disposable Flagsmith instance and a test-only project. [Local setup](local-demo-setup.md) describes the tested image and CLI, loopback binding, and fixture creation. Confirm that CLI authentication and the relevant project/environment context work without displaying or recording any credentials. The live CLI smoke-test prerequisites and limitations are in [cli-live-test.md](cli-live-test.md).
 2. Configure a boolean `targeted_pricing` demo flag with at least one identity override and verify the collector reports it. See [collector.md](collector.md). If the data or CLI is unavailable, state that explicitly; do not substitute synthetic output while calling it live.
 3. Prepare the [synthetic positive fixture](../evaluations/synthetic-positive/README.md) in a fresh temporary directory. It uses a mock CLI, mock data and simulated approval. It does not modify your real app or Flagsmith. Inspect its generated prompt and use an isolated agent execution environment.
 4. Run the offline test commands in the [README](../README.md). Prepare the actual test output and [token measurement report](token-benchmark.md); do not fabricate timing, token, test, PR or deployment results.
