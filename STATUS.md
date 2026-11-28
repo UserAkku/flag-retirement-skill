@@ -25,3 +25,32 @@ Updated 29 November 2026. [Implementation plan](IMPLEMENTATION_PLAN.md) is the s
 - Prepare and review a short demo video, check hackathon submission form and submit before deadline. None of those actions has been completed.
 
 Do not treat these tests or this prototype as a production safety guarantee. The [research record](docs/real-cli-evaluation.md) states precisely which API results were observed and what remains unverified.
+
+## 29 November continuation checkpoint
+
+- Fresh local Python run: 37 tests, 35 passed, 2 opt-in live skips. Synthetic fixture
+  checks: 2 passed. Demo Node tests: 6 passed. Skips are not live validation.
+- Collector API hostname validation tightened; identifier and archival-boundary
+  regression tests added. No readiness gate was weakened.
+- [Second simulated cleanup exercise](docs/simulated-agent-positive-second-run.md):
+  a coding assistant followed the skill in the closed fixture. First test attempt
+  failed due to its new test-client bug, then 3/3 passed after the fix. No real PR,
+  merge, deployment or archive was done.
+- A 2 minute 25 second silent captioned evidence walkthrough was rendered and
+  inspected. It presents actual source/diff/local tests, labels all synthetic
+  content, and attributes earlier live results to historical reports. This is
+  not a live screen recording or fresh real Flagsmith demo.
+- This continuation has no Docker daemon or executable available and no original
+  local instance, so fresh real CLI/SDK validation was not run. No new token
+  comparison was measured. Earlier reports remain historical evidence.
+- Official rules rechecked at https://www.wemakedevs.org/hackathons/flagsmith/rules:
+  deadline 29 November 2026 at 8 PM IST, public repo, setup/Flagsmith README and
+  short working demo video required. No exact video length is stated there.
+- WeMakeDevs currently presents a sign-in requirement. Registration, actual
+  submission fields and submission confirmation remain unverified. No account
+  was created and no hackathon submission was made.
+
+Remaining: obtain access to the existing WeMakeDevs account, verify registration
+and actual form requirements, review the submission/video, and submit only when
+its content and authority are established. The live-agent positive and full
+post-deployment archive acceptance gaps above remain open.
