@@ -36,3 +36,17 @@ No file changes, PR, deployment or archive were requested or performed. The comm
 ## What remains
 
 To support a stronger claim, use a representative suite including safe and unsafe cases, identical independent starting states and verified resolved model settings, repeated runs, explicit success criteria, an actual supported cleanup task and archive handoff, and recorded wall-clock time. Report every failed or unsafe attempt alongside tokens. Compare cache-aware and total counts without assuming that a shorter run is correct. This single measurement supports only the narrow outcome above.
+
+## Follow-up: early stop on a known blocker
+
+The skill was revised so that, once a confirmed hard blocker rules out automatic cleanup, the agent can stop further collection unless the user requests it, while reporting unassessed coverage as unknown. This does not waive any safety check for an edit or archive. Structural validation with the skill-creator validator passed.
+
+We repeated the **same skill prompt** against a new temporary directory containing the exact same `checkout.js`, historical `evidence.json` and reference files. The skill entry point was the only changed fixture file; its new SHA-256 was `cfe62f4504b4d99b6f17ccb166470b7af513fe6e14ac32a344ac7658814b2c93`. The new run used the same CLI command and default configuration, but ran later rather than concurrently with the baseline. As above, the CLI events did not independently expose the resolved model. The agent read the app, revised `SKILL.md` and snapshot; it did not read the longer evidence reference. It blocked cleanup, cited the reported identity override, described unassessed scope and missing evidence, and made no file or flag changes.
+
+| Condition | Input tokens | Cached input tokens | Cache-write input tokens | Output tokens | Reasoning output tokens reported |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Baseline, earlier single run | 36,255 | 31,488 | 0 | 228 | 0 |
+| Original skill, earlier single run | 75,331 | 66,048 | 0 | 510 | 14 |
+| Revised skill, one later run | 37,186 | 34,560 | 0 | 445 | 63 |
+
+In these individual runs, revised-skill input was about **50.6% lower** than the original-skill run, and about **2.6% higher** than baseline; its output was about **95.2% higher** than baseline. The result is encouraging for this narrow blocked assessment, but it is not evidence of an average improvement: one observation per condition, differing run timing and cache history, output length, and agent variability are substantial confounders. It does not establish reduced token use or correct behavior for a supported cleanup, an archive decision, or any other scenario.
