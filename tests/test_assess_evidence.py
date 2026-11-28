@@ -261,5 +261,14 @@ class EvidenceTests(unittest.TestCase):
         self.assertNotIn("Traceback", invalid.stderr)
 
 
+
+    def test_archive_is_blocked_whenever_edit_checks_fail(self):
+        data = valid()
+        data["flag"]["purpose_confirmed"] = False
+        result = assess(data)
+        self.assertFalse(result["edit"]["eligible"])
+        self.assertFalse(result["archive"]["eligible"])
+        self.assertIn("Current flag and scope checks must pass before archival.", result["archive"]["blockers"])
+
 if __name__ == "__main__":
     unittest.main()
