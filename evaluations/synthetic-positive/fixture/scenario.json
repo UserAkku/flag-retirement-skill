@@ -1,0 +1,34 @@
+{
+  "kind": "SIMULATED TEST DATA ONLY",
+  "instance": "http://simulated.invalid",
+  "organisation": "Simulated Org",
+  "project": "Simulated Project",
+  "feature": "new_checkout",
+  "purpose": "temporary_release",
+  "intended_value": true,
+  "human_confirmed": true,
+  "critical_environments": [
+    "simulated-production"
+  ],
+  "all_critical_environments_declared": true,
+  "consumers": [
+    {
+      "repository": "fixture-only",
+      "deployment": "simulated-app"
+    }
+  ],
+  "all_consumers_declared": true,
+  "repository_scan_scope": "checkout.js and test directory; this is the entire simulated repository's executable source",
+  "environment_observations": {
+    "enabled": true,
+    "value": null,
+    "identity_overrides": [],
+    "segment_overrides": [],
+    "variants": [],
+    "dependencies": [],
+    "dependents": [],
+    "experiments": [],
+    "pending_or_scheduled_changes": []
+  },
+  "assertion": "Synthetic harness authority; does not represent a real Flagsmith instance, real users or production safety."
+}

@@ -16,6 +16,7 @@ Requires Python 3 and Node.js 20 or newer:
 
 ```sh
 python3 -m unittest discover -s tests -v
+python3 -m unittest discover -s evaluations/synthetic-positive -p 'test_*.py' -v
 cd demo
 npm ci
 npm test
@@ -25,6 +26,6 @@ The demo's unit tests use a fake client. The optional live SDK test requires a d
 
 ## Current evidence and limitations
 
-The [implementation plan](IMPLEMENTATION_PLAN.md) documents product reasoning, scope, safety gates and remaining work. [Integration results](docs/integration-results.md) and [forward test](docs/forward-test.md) describe what was actually exercised. These are not an independent model evaluation or a complete end-to-end retirement. Real-world consumer coverage, behavior across SDKs and agent reliability are not established. Report actual commands, versions and outcomes rather than substituting mocks for live verification.
+The [implementation plan](IMPLEMENTATION_PLAN.md) documents product reasoning, scope, safety gates and remaining work. [Integration results](docs/integration-results.md), [agent evaluation](docs/simulated-agent-positive.md) and the [reproducible synthetic fixture](evaluations/synthetic-positive/README.md) describe what was actually exercised. These are not a complete real-world end-to-end retirement. Real-world consumer coverage, behavior across SDKs and agent reliability are not established. Report actual commands, versions and outcomes rather than substituting mocks for live verification.
 
 Hackathon target: [Toggle Wars](https://www.wemakedevs.org/hackathons/flagsmith), Track 04, with Track 02 as a possible secondary entry. No submission or demo video has been completed yet.

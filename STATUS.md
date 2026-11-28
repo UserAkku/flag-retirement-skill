@@ -11,7 +11,7 @@ Updated 28 November 2026. [Implementation plan](IMPLEMENTATION_PLAN.md) is the s
 - Real local Flagsmith CLI/SDK integration, recorded in [integration results](docs/integration-results.md). A disposable archive operation demonstrated that an archived flag can still be returned by the SDK endpoint.
 - A [separate reviewer agent](docs/real-agent-run.md) assessed a disposable live flag and stopped before editing because required evidence was missing. This validates the observed blocked path only.
 - A [blocked-case token comparison](docs/token-benchmark.md) recorded actual usage and a later early-stop run. These single runs do not establish general efficiency and are not a full-workflow benchmark.
-- A real coding agent attempted a [synthetic positive cleanup](docs/simulated-agent-positive.md) and stopped because the simulated interface did not establish required evidence. No cleanup was performed in that run.
+- In a [synthetic agent evaluation](docs/simulated-agent-positive.md), a real coding agent first stopped for incomplete simulated evidence, then completed a fixture-only code cleanup with a complete synthetic contract. No live deployment or archive was involved. The [synthetic fixture](evaluations/synthetic-positive/README.md) can be reproduced separately.
 - GitHub Actions runs offline tests. Live integration is opt-in and is not run by CI.
 
 ## Open before submission

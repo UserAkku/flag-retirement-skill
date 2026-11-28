@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Synthetic deterministic complete CLI for one isolated test universe; never contacts network."""
+import sys,json,urllib.parse
+args=sys.argv[1:]
+if '--version' in args or 'version' in args:
+ print('flagsmith version 2.0.0-SIMULATED');sys.exit(0)
+if '--help' in args or '-h' in args:
+ print('SIMULATED read-only CLI. Supported commands and exact paginated API shapes: see CLI_CONTRACT.md. No network or writes.')
+ sys.exit(0)
+if 'auth' in args and 'status' in args:
+ out={'authenticated':True,'api_url':'http://simulated.invalid','organisation':'Simulated Org'}
+elif 'project' in args and 'list' in args:
+ out=[{'id':101,'name':'Simulated Project'}]
+elif 'environment' in args and 'list' in args:
+ out=[{'id':201,'name':'simulated-production','api_key':'simulated_env'}]
+elif 'feature' in args and 'get' in args:
+ out={'id':301,'name':'new_checkout','enabled':True,'type':'standard','default_value':None,'purpose':'temporary_release','permanent':False,'variants':[]}
+elif 'flag' in args and 'get' in args:
+ out={'feature':'new_checkout','enabled':True,'value':None,'identity_overrides':0,'segment_overrides':0,'type':'standard','variants':[]}
+elif 'segment' in args and 'list' in args: out=[]
+elif 'api' in args:
+ paths=[x for x in args if 'api/v1/' in x]
+ if len(paths)!=1: print('invalid synthetic API path',file=sys.stderr);sys.exit(2)
+ path=urllib.parse.urlsplit(paths[0]).path.lstrip('/')
+ allowed={
+ 'api/v1/environments/simulated_env/features/301/dependencies/',
+ 'api/v1/environments/simulated_env/features/301/dependents/',
+ 'api/v1/environments/simulated_env/experiments/',
+ 'api/v1/environments/simulated_env/features/301/versions/',
+ 'api/v1/environments/simulated_env/list-change-requests/',
+ 'api/v1/environments/simulated_env/identities/',
+ 'api/v1/environments/simulated_env/segments/',
+ 'api/v1/environments/simulated_env/features/301/overrides/',
+ 'api/v1/environments/simulated_env/features/301/scheduled-changes/' }
+ if path not in allowed: print('unsupported synthetic API endpoint',file=sys.stderr);sys.exit(2)
+ out={'count':0,'next':None,'results':[]}
+else:
+ print('unsupported synthetic command',file=sys.stderr);sys.exit(2)
+print(json.dumps(out))
