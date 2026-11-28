@@ -1,6 +1,6 @@
 # Project status
 
-Updated 27 November 2026. [Implementation plan](IMPLEMENTATION_PLAN.md) is the scope and acceptance checklist; this is a factual snapshot, not a release declaration.
+Updated 28 November 2026. [Implementation plan](IMPLEMENTATION_PLAN.md) is the scope and acceptance checklist; this is a factual snapshot, not a release declaration.
 
 ## Completed
 
@@ -10,7 +10,8 @@ Updated 27 November 2026. [Implementation plan](IMPLEMENTATION_PLAN.md) is the s
 - Read-only CLI collector that reports partial observations and unknowns. Local real-instance runs returned one identity override for `targeted_pricing` and zero reported overrides for `new_checkout`; both remained incomplete assessments.
 - Real local Flagsmith CLI/SDK integration, recorded in [integration results](docs/integration-results.md). A disposable archive operation demonstrated that an archived flag can still be returned by the SDK endpoint.
 - A [separate reviewer agent](docs/real-agent-run.md) assessed a disposable live flag and stopped before editing because required evidence was missing. This validates the observed blocked path only.
-- A [single blocked-case token comparison](docs/token-benchmark.md) recorded actual usage. The skill used more tokens than baseline in that run; this does not establish efficiency and is not a full-workflow benchmark.
+- A [blocked-case token comparison](docs/token-benchmark.md) recorded actual usage and a later early-stop run. These single runs do not establish general efficiency and are not a full-workflow benchmark.
+- A real coding agent attempted a [synthetic positive cleanup](docs/simulated-agent-positive.md) and stopped because the simulated interface did not establish required evidence. No cleanup was performed in that run.
 - GitHub Actions runs offline tests. Live integration is opt-in and is not run by CI.
 
 ## Open before submission
