@@ -16,7 +16,7 @@ Updated 28 November 2026. [Implementation plan](IMPLEMENTATION_PLAN.md) is the s
 
 ## Open before submission
 
-- Independently demonstrate a supported, complete skill-guided cleanup including the right retained behavior, tests and a real or explicitly PR-ready handoff. A [simulated edit](docs/simulated-forward-walkthrough.md) is recorded separately; it is not a live successful agent run.
+- Demonstrate a skill-guided cleanup against a real disposable Flagsmith configuration, including the retained behavior, tests and a real or explicitly PR-ready handoff. The synthetic agent success and [manual simulated edit](docs/simulated-forward-walkthrough.md) are not live successful runs.
 - Validate evidence coverage for experiments, dependencies, pending and scheduled changes, plus all required environments, consumers and deployed revisions. Missing evidence must remain unknown and block automation.
 - Verify post-merge and post-deployment archive flow end-to-end in a disposable setup, or describe it as an untested handoff. Archiving an isolated test flag alone is not proof of the workflow.
 - Expand token measurements to repeated comparable baseline and skill runs, including a supported complete cleanup. Record resolved model, cache and outcome; do not invent unavailable measurements or claim savings from the current blocked-case result.
