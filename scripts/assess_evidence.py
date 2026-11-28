@@ -70,11 +70,18 @@ def assess(data):
     names = [e.get("name") for e in environments]
     if environments and (any(not isinstance(n, str) or not n.strip() for n in names) or len(set(n for n in names if isinstance(n, str))) != len(names)):
         edit.append("Environment names must be present and unique.")
+    environment_ids = [e.get("environment_id") for e in environments]
+    if environments and (any(not isinstance(n, str) or not n.strip() for n in environment_ids) or len(set(n for n in environment_ids if isinstance(n, str))) != len(environment_ids)):
+        edit.append("Requested environment identifiers must be present and unique.")
     for env in environments:
         # Never include arbitrary environment names in output.
         if any(not isinstance(env.get(field), str) or not env[field].strip() or env[field] != target.get(field)
                for field in ("instance", "project", "feature")):
             edit.append("Every environment observation must be bound to the requested instance, project and feature.")
+        env_id = env.get("environment_id")
+        if (not isinstance(env_id, str) or not env_id.strip() or
+                not isinstance(env.get("observed_environment_id"), str) or env_id != env.get("observed_environment_id")):
+            edit.append("Requested and observed environment identifiers must match.")
         for field, label in (
             ("read_complete", "Environment inspection must be complete and paginated."),
             ("no_segment_overrides", "Segment overrides must be ruled out."),
@@ -90,6 +97,11 @@ def assess(data):
     require(repo, "scan_complete", True, "Repository scan coverage must be complete.")
     require(repo, "supported_direct_boolean_only", True, "Only supported direct boolean usage may be automatically changed.")
     require(repo, "no_dynamic_or_unresolved_references", True, "Dynamic and unresolved references must be ruled out.")
+    require(repo, "fallback_behavior_preserved", True, "SDK fallback and offline behavior must be assessed and preserved.")
+    require(repo, "side_effects_preserved", True, "Relevant evaluation and branch side effects must be assessed and preserved.")
+    repository_id = repo.get("repository_id")
+    if not isinstance(repository_id, str) or not repository_id.strip():
+        edit.append("Repository identity must be specified.")
     revision = repo.get("revision")
     if not isinstance(revision, str) or not revision.strip() or revision != repo.get("scanned_revision"):
         edit.append("Scanned repository revision must match the intended revision.")
@@ -118,6 +130,11 @@ def assess(data):
     merged, tested = state.get("merged_revision"), state.get("tested_revision")
     if not isinstance(merged, str) or not merged.strip() or merged != tested:
         archive.append("Verified test revision must match the merged cleanup revision.")
+    if (not isinstance(repository_id, str) or not repository_id.strip() or
+            state.get("post_deploy_scanned_repository_id") != repository_id):
+        archive.append("Post-deployment scan must target the same repository.")
+    if not isinstance(merged, str) or not merged.strip() or state.get("post_deploy_scanned_revision") != merged:
+        archive.append("Post-deployment scan must match the verified merged revision.")
 
     # Repeated environment failures are a single useful diagnostic, not a leak of names.
     edit = list(dict.fromkeys(edit))

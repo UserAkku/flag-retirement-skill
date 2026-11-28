@@ -19,15 +19,17 @@ def valid():
                  "no_variants_or_remote_config": True, "no_permanent_or_operational_purpose": True},
         "scope": {"critical_environments_complete": True, "consumers_complete": True,
                   "provenance_recorded": True, "snapshot_current": True,
-                  "environments": [{"name": "production", "instance": "local-demo", "project": "project-1", "feature": "checkout", "read_complete": True, "enabled": True,
+                  "environments": [{"name": "production", "environment_id": "env-prod", "observed_environment_id": "env-prod", "instance": "local-demo", "project": "project-1", "feature": "checkout", "read_complete": True, "enabled": True,
                                     "no_segment_overrides": True, "no_identity_overrides": True,
                                     "no_dependencies": True, "no_active_experiment": True,
                                     "no_pending_changes": True}]},
-        "repository": {"scan_complete": True, "supported_direct_boolean_only": True,
+        "repository": {"repository_id": "org/app", "scan_complete": True, "supported_direct_boolean_only": True,
                        "no_dynamic_or_unresolved_references": True,
+                       "fallback_behavior_preserved": True, "side_effects_preserved": True,
                        "revision": "abc123", "scanned_revision": "abc123"},
         "archive": {"pr_merged": True, "cleanup_diff_reviewed": True, "required_checks_passed": True,
                     "merged_revision": "merge123", "tested_revision": "merge123", "all_consumers_deployed": True,
+                    "post_deploy_scanned_repository_id": "org/app", "post_deploy_scanned_revision": "merge123",
                     "post_deploy_reference_scan_complete": True, "no_remaining_references": True,
                     "usage_coverage_complete": True, "no_remaining_usage": True,
                     "fresh_state_rechecked": True, "explicit_archive_approval": True,
@@ -66,7 +68,7 @@ class EvidenceTests(unittest.TestCase):
     def test_conflicting_or_duplicate_environments_block(self):
         data = valid()
         env = copy.deepcopy(data["scope"]["environments"][0])
-        env.update(name="staging", enabled=False)
+        env.update(name="staging", environment_id="env-staging", observed_environment_id="env-staging", enabled=False)
         data["scope"]["environments"].append(env)
         self.assertFalse(assess(data)["edit"]["eligible"])
         env.update(name="production", enabled=True)
@@ -119,6 +121,37 @@ class EvidenceTests(unittest.TestCase):
         data["archive"]["tested_revision"] = "different"
         self.assertTrue(assess(data)["edit"]["eligible"])
         self.assertFalse(assess(data)["archive"]["eligible"])
+
+    def test_environment_identifier_must_match_observation_and_be_unique(self):
+        data = valid()
+        data["scope"]["environments"][0]["observed_environment_id"] = "other-env"
+        self.assertFalse(assess(data)["edit"]["eligible"])
+        data = valid()
+        del data["scope"]["environments"][0]["observed_environment_id"]
+        self.assertFalse(assess(data)["edit"]["eligible"])
+        data = valid()
+        second = copy.deepcopy(data["scope"]["environments"][0])
+        second["name"] = "staging"
+        data["scope"]["environments"].append(second)
+        self.assertFalse(assess(data)["edit"]["eligible"])
+
+    def test_archive_scan_must_bind_to_merged_revision_and_repository(self):
+        for key, value in (("post_deploy_scanned_repository_id", "other/repo"),
+                           ("post_deploy_scanned_revision", "old-sha")):
+            data = valid()
+            data["archive"][key] = value
+            self.assertTrue(assess(data)["edit"]["eligible"])
+            self.assertFalse(assess(data)["archive"]["eligible"])
+        data = valid()
+        del data["repository"]["repository_id"]
+        self.assertFalse(assess(data)["edit"]["eligible"])
+        self.assertFalse(assess(data)["archive"]["eligible"])
+
+    def test_unassessed_fallback_or_side_effects_block_edit(self):
+        for key in ("fallback_behavior_preserved", "side_effects_preserved"):
+            data = valid()
+            del data["repository"][key]
+            self.assertFalse(assess(data)["edit"]["eligible"])
 
     def test_cli_never_echoes_arbitrary_input_and_invalid_json_fails(self):
         script = Path(__file__).resolve().parents[1] / "scripts" / "assess_evidence.py"
