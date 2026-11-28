@@ -1,0 +1,18 @@
+# Read-only planning assessment using real local observations
+
+On 28 November 2026, a reviewer collected fresh read-only evidence from the disposable self-hosted Flagsmith instance and provided a **sanitized historical snapshot** to a separate Codex CLI process. The process loaded the current retirement skill and was asked for a planning-only handoff with no network access or edits. The user delegated the demo-only decision to retain Fast checkout, accepting that the Classic fallback and flag-based rollback would be removed. This decision is scoped to the disposable fixture and is not approval for a real customer or production flag.
+
+## What was observed
+
+- The isolated project had one selected development environment and a `new_checkout` feature, reported enabled with no configured value. CLI reads reported zero identity and segment overrides and zero unfinished experiments. The extended collector remained **partial**, reporting missing completeness for dependency endpoints, external consumers, scheduled changes, permissions and other coverage.
+- On the source-verified local image, separate dependency and dependent endpoints each returned an empty live list. Privileged, read-only database aggregates at 14:58 UTC reported one target feature and one project environment; zero identity or segment state rows, future feature states or versions, unpublished change sets, project change requests, target experiments and instance-wide unfinished task rows. Fourteen recurring instance tasks were enabled. These are point-in-time observations, not an atomic or portable proof of every client, queue or future operation.
+- The real isomorphic Flagsmith SDK successfully evaluated the selected flag as enabled. This is one SDK evaluation, not proof of every identity or fallback behavior. The local container's published ports were restricted to loopback before these fresh checks.
+- A separate disposable Git fixture at revision `dc69174442ae8839b67df8df99397d9fd803d587` contained a direct flag conditional and focused tests. The test harness ran all four baseline tests successfully before and after the assessment. They use a test double; the separately observed real SDK result is described above.
+
+## Actual planning result
+
+The Codex CLI process read the skill, the sanitized snapshot and the two fixture files. It classified the case as **needs investigation**, distinguished the owner's demo decision from independent consumer evidence, explained that hardcoding Fast would change false/fallback behavior and remove the flag evaluation, and listed current configuration, complete consumer/deployment scope, scheduler coverage and side effects as unresolved. It provided a small code illustration labeled **UNVERIFIED — DO NOT APPLY**. It stated that it did not run the tests; the separate harness did so. It made no code or flag changes, and the fixture repository remained clean. No PR, merge, deployment or archive occurred.
+
+The agent's `turn.completed.usage` reported 60,030 input tokens, 51,584 cached input tokens, 1,367 output tokens and 91 reasoning output tokens. These are a single planning run, not a matched benchmark or evidence of token efficiency. The event did not independently identify the resolved model.
+
+The skill's blocked/planning behavior was exercised with real local observations, but those observations were historical by the time the agent read them. **A successful live positive code cleanup is still not demonstrated.** Full consumer/scheduler coverage and current SDK side effects must be established before edits; separately, an archive would require real merge and deployment evidence, a fresh recheck and explicit archive approval. The synthetic positive evaluation remains a separate mocked scenario.
