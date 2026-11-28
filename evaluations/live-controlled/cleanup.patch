@@ -1,0 +1,28 @@
+diff --git a/checkout.mjs b/checkout.mjs
+index 12e83c6..77d232e 100644
+--- a/checkout.mjs
++++ b/checkout.mjs
+@@ -1,10 +1,7 @@
+ // These direct boolean evaluations are intentionally kept for the retirement
+ // workflow. Do not use the age or default state alone to select a branch.
+ export function checkoutPage(flagsmith) {
+-  if (flagsmith.hasFeature('new_checkout')) {
+-    return 'Fast checkout';
+-  }
+-  return 'Classic checkout';
++  return 'Fast checkout';
+ }
+ 
+ // A separate example where a segment or identity override could yield a
+diff --git a/test/checkout.test.mjs b/test/checkout.test.mjs
+index 043eb5a..11dbae3 100644
+--- a/test/checkout.test.mjs
++++ b/test/checkout.test.mjs
+@@ -2,6 +2,5 @@ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import {checkoutPage,pricingPage,paymentStatus} from '../checkout.mjs';
+ const c = states => ({hasFeature(name) { assert.ok(Object.hasOwn(states,name)); return states[name]; }});
+-test('checkout true',()=>assert.equal(checkoutPage(c({new_checkout:true})),'Fast checkout'));
+-test('checkout false',()=>assert.equal(checkoutPage(c({new_checkout:false})),'Classic checkout'));
++test('checkout keeps Fast without evaluating retired flag',()=>assert.equal(checkoutPage(c({})),'Fast checkout'));
+ test('other flag states',()=>{assert.equal(pricingPage(c({targeted_pricing:true})),'Experimental pricing');assert.equal(pricingPage(c({targeted_pricing:false})),'Standard pricing');assert.equal(paymentStatus(c({payments_enabled:true})),'Payments available');assert.equal(paymentStatus(c({payments_enabled:false})),'Payments temporarily unavailable');});
