@@ -239,5 +239,36 @@ class CollectorTests(unittest.TestCase):
                 self.assertNotIn("reported_target_experiments_count", result["observations"])
 
 
+    def test_extended_requires_numeric_feature_id_and_literal_environment(self):
+        base = {"feature": "test_flag", "enabled": True}
+        for feature_body, env_key in (
+            ({"name": "test_flag"}, "VALIDKEY123"),
+            ({"name": "test_flag", "id": "301"}, "VALIDKEY123"),
+            ({"name": "test_flag", "id": 123}, "not a literal key!"),
+        ):
+            self.env["FAKE_FEATURE"] = json.dumps(feature_body)
+            self.env["FLAGSMITH_ENVIRONMENT"] = env_key
+            with self.subTest(feature_body=feature_body, env_key=env_key):
+                result = collect("test_flag", self.env, extended=True)
+                self.assertTrue(any("Extended API reads require" in b for b in result["blockers"]))
+                self.assertNotIn("reported_live_dependencies_count", result["observations"])
+                self.assertNotIn(env_key, json.dumps(result))
+
+    def test_feature_name_length_and_character_limits(self):
+        for bad in ("a" * 129, "flag with space", "flag;rm", "flag$name", ""):
+            with self.subTest(bad=bad):
+                self.assertEqual(collect(bad, self.env)["status"], "unavailable")
+        self.assertEqual(collect("a" * 128, self.env)["status"], "unavailable")  # valid name, absent feature
+        self.assertNotIn("literal feature name", collect("a" * 128, self.env)["blockers"][-1])
+
+    def test_valid_api_url_edge_cases(self):
+        for value in ("http://[::1]:8000", "http://[::1]", "https://host.example", "https://xn--nxasmq6b.example"):
+            self.assertTrue(valid_api_url(value), value)
+        for value in ("https://host.example:443/x?y=1", "ftp://localhost",
+                      "http://example.com@localhost", "https:// host.example", "https://host .example",
+                      "http://192.168.1.1:8000", "https://", "https:///path", "https://-bad-.example"):
+            self.assertFalse(valid_api_url(value), value)
+
+
 if __name__ == "__main__":
     unittest.main()
