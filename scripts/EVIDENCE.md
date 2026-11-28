@@ -102,8 +102,13 @@ If cleanup intentionally changes the offline/SDK fallback behavior, present the 
 ```json
 "fallback_change": {
   "description": "Describe exactly how the outage fallback changes and who is affected.",
+  "approved_description": "Describe exactly how the outage fallback changes and who is affected.",
   "documented": true,
   "approved": true,
+  "approved_intended_value": true,
+  "approved_environment_ids": ["env-prod"],
+  "current_config_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "approved_config_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "approved_revision": "example-commit",
   "approved_target": {
     "instance": "local-demo",
@@ -114,4 +119,6 @@ If cleanup intentionally changes the offline/SDK fallback behavior, present the 
 }
 ```
 
-The helper requires non-empty description, exact JSON booleans, and target/repository/revision strings matching the current assessment. A missing, malformed or mismatched field blocks the edit. It only checks the shape and comparisons: it cannot authenticate the approver, validate the description, confirm consent, or verify the actual code behavior. Do not infer approval from a broad request or set these fields merely to bypass the gate. Any changed target, revision or decision requires a fresh assessment and appropriate renewed approval.
+The helper requires exact matches for the non-empty approved description, intended boolean, complete set of unique critical environment IDs, configuration snapshot digest, target, repository and revision. Both config digest strings must have the `sha256:` prefix and 64 lowercase hexadecimal digits. Build the current digest from a canonical, freshly retrieved representation of **all** flag configuration and targeting for every declared critical environment, including overrides, dependencies, scheduled changes and experiments; the approved digest must be the same snapshot the human reviewed. The repeated `a` characters above are only a schema illustration and must never be used as real evidence.
+
+If fallback is preserved, omit `fallback_change` entirely; including it is contradictory and blocks the edit. A missing, malformed, mismatched or changed binding blocks the edit. The helper only checks the shape and comparisons: it cannot calculate or verify configuration digests, authenticate the approver, validate the description, confirm consent, or verify the actual code behavior. Do not infer approval from a broad request or set these fields merely to bypass the gate. Any changed target, revision, intended behavior, environment set, fallback description or configuration snapshot requires a fresh assessment and appropriate renewed approval.

@@ -6,6 +6,7 @@ print only fixed diagnostic messages, never the input (which may contain secrets
 See scripts/EVIDENCE.md for the required fields and their meaning.
 """
 import json
+import re
 import sys
 
 
@@ -98,6 +99,8 @@ def assess(data):
     require(repo, "supported_direct_boolean_only", True, "Only supported direct boolean usage may be automatically changed.")
     require(repo, "no_dynamic_or_unresolved_references", True, "Dynamic and unresolved references must be ruled out.")
     fallback_preserved = repo.get("fallback_behavior_preserved")
+    if fallback_preserved is True and "fallback_change" in repo:
+        edit.append("A preserved fallback cannot also carry a fallback-change approval; resolve the contradictory evidence.")
     if fallback_preserved is not True:
         # Accept a changed fallback only as an explicit, narrowly bound human
         # decision. These fields are assertions; they do not authenticate approval.
@@ -113,10 +116,25 @@ def assess(data):
                   approved_target.get("repository_id") == repo["repository_id"] and
                   isinstance(revision, str) and revision.strip() and approved_revision == revision)
         description = change.get("description") if isinstance(change, dict) else None
+        approved_envs = change.get("approved_environment_ids") if isinstance(change, dict) else None
+        current_digest = change.get("current_config_digest") if isinstance(change, dict) else None
+        approved_digest = change.get("approved_config_digest") if isinstance(change, dict) else None
+        exact_envs = (isinstance(approved_envs, list) and bool(approved_envs) and
+                      all(isinstance(item, str) and item.strip() for item in approved_envs) and
+                      len(set(approved_envs)) == len(approved_envs) and
+                      len(approved_envs) == len(environment_ids) and
+                      all(isinstance(item, str) and item.strip() for item in environment_ids) and
+                      set(approved_envs) == set(environment_ids))
+        config_bound = (isinstance(current_digest, str) and
+                        re.fullmatch(r"sha256:[0-9a-f]{64}", current_digest) is not None and
+                        approved_digest == current_digest)
         if not (fallback_preserved is False and isinstance(change, dict) and
                 change.get("documented") is True and change.get("approved") is True and
-                isinstance(description, str) and description.strip() and scoped):
-            edit.append("SDK fallback and offline behavior must be preserved or an explicitly documented, approved, target- and revision-bound change must be supplied.")
+                isinstance(description, str) and description.strip() and
+                change.get("approved_description") == description and
+                type(intended) is bool and change.get("approved_intended_value") is intended and
+                exact_envs and config_bound and scoped):
+            edit.append("SDK fallback must be preserved or a documented approval bound to the exact change, behavior, environments, config, target and revision must be supplied.")
     require(repo, "side_effects_preserved", True, "Relevant evaluation and branch side effects must be assessed and preserved.")
     repository_id = repo.get("repository_id")
     if not isinstance(repository_id, str) or not repository_id.strip():

@@ -159,8 +159,13 @@ class EvidenceTests(unittest.TestCase):
         repo["fallback_behavior_preserved"] = False
         repo["fallback_change"] = {
             "description": "During SDK outage, use fast checkout instead of the fallback.",
+            "approved_description": "During SDK outage, use fast checkout instead of the fallback.",
             "documented": True,
             "approved": True,
+            "approved_intended_value": True,
+            "approved_environment_ids": ["env-prod"],
+            "current_config_digest": "sha256:" + "a" * 64,
+            "approved_config_digest": "sha256:" + "a" * 64,
             "approved_revision": "abc123",
             "approved_target": {"instance": "local-demo", "project": "project-1",
                                 "feature": "checkout", "repository_id": "org/app"},
@@ -188,6 +193,61 @@ class EvidenceTests(unittest.TestCase):
         bad = copy.deepcopy(data)
         bad["repository"]["side_effects_preserved"] = False
         self.assertFalse(assess(bad)["edit"]["eligible"])
+
+        # Reusing an earlier approval for a different valid intended behavior,
+        # environment set, fallback description or config snapshot must fail.
+        bad = copy.deepcopy(data)
+        bad["flag"]["intended_value"] = False
+        bad["scope"]["environments"][0]["enabled"] = False
+        self.assertFalse(assess(bad)["edit"]["eligible"])
+        bad = copy.deepcopy(data)
+        new_environment = copy.deepcopy(bad["scope"]["environments"][0])
+        new_environment.update(name="staging", environment_id="env-staging", observed_environment_id="env-staging")
+        bad["scope"]["environments"].append(new_environment)
+        self.assertFalse(assess(bad)["edit"]["eligible"])
+        bad = copy.deepcopy(data)
+        bad["repository"]["fallback_change"]["description"] = "Different offline behavior"
+        self.assertFalse(assess(bad)["edit"]["eligible"])
+        bad = copy.deepcopy(data)
+        bad["repository"]["fallback_change"]["current_config_digest"] = "sha256:" + "b" * 64
+        self.assertFalse(assess(bad)["edit"]["eligible"])
+
+    def test_fallback_approval_bindings_and_contradictions_fail_closed(self):
+        data = valid()
+        data["repository"]["fallback_behavior_preserved"] = False
+        data["repository"]["fallback_change"] = {
+            "description": "Before: old fallback. After: new fallback.",
+            "approved_description": "Before: old fallback. After: new fallback.",
+            "documented": True, "approved": True, "approved_intended_value": True,
+            "approved_environment_ids": ["env-prod"], "approved_revision": "abc123",
+            "current_config_digest": "sha256:" + "a" * 64,
+            "approved_config_digest": "sha256:" + "a" * 64,
+            "approved_target": {"instance": "local-demo", "project": "project-1",
+                                "feature": "checkout", "repository_id": "org/app"},
+        }
+        self.assertTrue(assess(data)["edit"]["eligible"])
+        for field, value in (("approved_intended_value", 1), ("approved_intended_value", None),
+                             ("approved_environment_ids", ["env-prod", "env-prod"]),
+                             ("approved_environment_ids", ["env-other"]),
+                             ("approved_environment_ids", []), ("approved_environment_ids", None),
+                             ("approved_description", None), ("current_config_digest", "sha256:fake"),
+                             ("approved_config_digest", "sha256:" + "b" * 64)):
+            bad = copy.deepcopy(data)
+            bad["repository"]["fallback_change"][field] = value
+            with self.subTest(field=field, value=value):
+                self.assertFalse(assess(bad)["edit"]["eligible"])
+        for field in ("approved_intended_value", "approved_environment_ids", "approved_description",
+                      "current_config_digest", "approved_config_digest"):
+            bad = copy.deepcopy(data)
+            del bad["repository"]["fallback_change"][field]
+            self.assertFalse(assess(bad)["edit"]["eligible"])
+        bad = copy.deepcopy(data)
+        bad["repository"]["fallback_behavior_preserved"] = True
+        self.assertFalse(assess(bad)["edit"]["eligible"])
+        # Even empty or null change objects contradict a claim of preservation.
+        for change in ({}, None):
+            bad["repository"]["fallback_change"] = change
+            self.assertFalse(assess(bad)["edit"]["eligible"])
 
     def test_cli_never_echoes_arbitrary_input_and_invalid_json_fails(self):
         script = Path(__file__).resolve().parents[1] / "scripts" / "assess_evidence.py"
