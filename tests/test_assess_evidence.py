@@ -153,6 +153,42 @@ class EvidenceTests(unittest.TestCase):
             del data["repository"][key]
             self.assertFalse(assess(data)["edit"]["eligible"])
 
+    def test_explicit_fallback_change_needs_scoped_approval(self):
+        data = valid()
+        repo = data["repository"]
+        repo["fallback_behavior_preserved"] = False
+        repo["fallback_change"] = {
+            "description": "During SDK outage, use fast checkout instead of the fallback.",
+            "documented": True,
+            "approved": True,
+            "approved_revision": "abc123",
+            "approved_target": {"instance": "local-demo", "project": "project-1",
+                                "feature": "checkout", "repository_id": "org/app"},
+        }
+        self.assertTrue(assess(data)["edit"]["eligible"])
+        for field in ("documented", "approved"):
+            for value in (None, False, 1, "true"):
+                bad = copy.deepcopy(data)
+                bad["repository"]["fallback_change"][field] = value
+                with self.subTest(field=field, value=value):
+                    self.assertFalse(assess(bad)["edit"]["eligible"])
+        for field, value in (("description", "  "), ("description", None),
+                             ("approved_revision", "other"), ("approved_target", None)):
+            bad = copy.deepcopy(data)
+            bad["repository"]["fallback_change"][field] = value
+            self.assertFalse(assess(bad)["edit"]["eligible"])
+        for field in ("instance", "project", "feature", "repository_id"):
+            bad = copy.deepcopy(data)
+            bad["repository"]["fallback_change"]["approved_target"][field] = "other"
+            self.assertFalse(assess(bad)["edit"]["eligible"])
+        for value in (None, 0, 1, "false"):
+            bad = copy.deepcopy(data)
+            bad["repository"]["fallback_behavior_preserved"] = value
+            self.assertFalse(assess(bad)["edit"]["eligible"])
+        bad = copy.deepcopy(data)
+        bad["repository"]["side_effects_preserved"] = False
+        self.assertFalse(assess(bad)["edit"]["eligible"])
+
     def test_cli_never_echoes_arbitrary_input_and_invalid_json_fails(self):
         script = Path(__file__).resolve().parents[1] / "scripts" / "assess_evidence.py"
         fixture = valid()

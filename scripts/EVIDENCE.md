@@ -86,7 +86,7 @@ This is an illustrative shape only, not real evidence. In particular:
 - `critical_environments_complete`, `consumers_complete`, `scan_complete` and `read_complete` assert actual coverage, including permissions, pagination, all relevant environments, branches, repositories and deployments as appropriate. Missing access is unknown. The helper cannot verify inventories or an undeclared environment.
 - `provenance_recorded` and `snapshot_current` assert the caller recorded and checked actual sources, timestamps and scope. The helper does not inspect or validate those records. Do not set these merely because a local file exists.
 - `no_dependencies` covers both inbound and outbound dependencies. Flagsmith-specific checks require verified CLI/API compatibility; unavailable checks are unknown. `no_pending_changes` includes scheduled and pending changes. An empty list must not be inferred from failed or incomplete queries.
-- `supported_direct_boolean_only` and `no_dynamic_or_unresolved_references` are assertions based on inspection, not a claim that text search catches every usage. `fallback_behavior_preserved` and `side_effects_preserved` require inspecting relevant SDK fallback/offline paths and evaluation/branch side effects, respectively; unknowns block the edit. The helper cannot verify those claims. The pre-edit revision must equal the actual scanned code snapshot.
+- `supported_direct_boolean_only` and `no_dynamic_or_unresolved_references` are assertions based on inspection, not a claim that text search catches every usage. Inspect SDK fallback/offline paths and evaluation/branch side effects; unknowns block the edit. `side_effects_preserved` must be true. `fallback_behavior_preserved` must either be true, or be explicitly false with the separately documented and approved change described below. The helper cannot verify any of those claims. The pre-edit revision must equal the actual scanned code snapshot.
 - `usage_coverage_complete` and `no_remaining_usage` require positive evidence with adequate telemetry coverage and a suitable observation window. Disabled, delayed or absent analytics cannot establish zero usage. There may be no way to establish these for some teams; archive must then remain blocked.
 - Fingerprints must come from a canonical digest of all relevant freshly re-read flag settings and scope, not an arbitrary matching label. The helper only compares strings and cannot confirm fingerprint quality or freshness.
 - Archive authorization must follow actual merge and verified deployments, a fresh state check and a separate explicit human decision. This checklist never performs archival. Flagsmith archive is project-wide and does not prove applications stopped receiving/using the flag.
@@ -94,3 +94,24 @@ This is an illustrative shape only, not real evidence. In particular:
 - The post-deployment scan must bind `post_deploy_scanned_repository_id` to the selected repository and `post_deploy_scanned_revision` to the verified merge revision. This intentionally conservative rule blocks newer descendant commits unless they are separately verified and the workflow adapted; matching strings are not proof that the scan actually ran or that all deployed consumers match. The pre-edit scan revision can differ from the merged cleanup revision.
 
 For a pre-cleanup assessment omit `archive` or leave its fields unknown; archival remains blocked. Rebuild fresh evidence after deployment before considering archival. Verify the helper and skill using `python3 -m unittest discover -s tests -v`.
+
+## Explicitly accepted fallback change
+
+If cleanup intentionally changes the offline/SDK fallback behavior, present the exact old and new behavior and impact to a human and obtain an explicit decision for this feature, repository and code revision. Record that decision outside this checklist. Then, and only then, set `fallback_behavior_preserved` to **false** and add this illustrative object inside `repository`:
+
+```json
+"fallback_change": {
+  "description": "Describe exactly how the outage fallback changes and who is affected.",
+  "documented": true,
+  "approved": true,
+  "approved_revision": "example-commit",
+  "approved_target": {
+    "instance": "local-demo",
+    "project": "project-1",
+    "feature": "checkout",
+    "repository_id": "example-org/example-app"
+  }
+}
+```
+
+The helper requires non-empty description, exact JSON booleans, and target/repository/revision strings matching the current assessment. A missing, malformed or mismatched field blocks the edit. It only checks the shape and comparisons: it cannot authenticate the approver, validate the description, confirm consent, or verify the actual code behavior. Do not infer approval from a broad request or set these fields merely to bypass the gate. Any changed target, revision or decision requires a fresh assessment and appropriate renewed approval.

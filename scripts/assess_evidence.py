@@ -97,7 +97,26 @@ def assess(data):
     require(repo, "scan_complete", True, "Repository scan coverage must be complete.")
     require(repo, "supported_direct_boolean_only", True, "Only supported direct boolean usage may be automatically changed.")
     require(repo, "no_dynamic_or_unresolved_references", True, "Dynamic and unresolved references must be ruled out.")
-    require(repo, "fallback_behavior_preserved", True, "SDK fallback and offline behavior must be assessed and preserved.")
+    fallback_preserved = repo.get("fallback_behavior_preserved")
+    if fallback_preserved is not True:
+        # Accept a changed fallback only as an explicit, narrowly bound human
+        # decision. These fields are assertions; they do not authenticate approval.
+        change = repo.get("fallback_change")
+        approved_target = change.get("approved_target") if isinstance(change, dict) else None
+        approved_revision = change.get("approved_revision") if isinstance(change, dict) else None
+        revision = repo.get("revision")
+        scoped = (isinstance(approved_target, dict) and
+                  all(isinstance(target.get(field), str) and target[field].strip() and
+                      approved_target.get(field) == target[field]
+                      for field in ("instance", "project", "feature")) and
+                  isinstance(repo.get("repository_id"), str) and repo["repository_id"].strip() and
+                  approved_target.get("repository_id") == repo["repository_id"] and
+                  isinstance(revision, str) and revision.strip() and approved_revision == revision)
+        description = change.get("description") if isinstance(change, dict) else None
+        if not (fallback_preserved is False and isinstance(change, dict) and
+                change.get("documented") is True and change.get("approved") is True and
+                isinstance(description, str) and description.strip() and scoped):
+            edit.append("SDK fallback and offline behavior must be preserved or an explicitly documented, approved, target- and revision-bound change must be supplied.")
     require(repo, "side_effects_preserved", True, "Relevant evaluation and branch side effects must be assessed and preserved.")
     repository_id = repo.get("repository_id")
     if not isinstance(repository_id, str) or not repository_id.strip():
