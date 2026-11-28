@@ -5,6 +5,8 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from collect_flagsmith import collect, override_count, valid_api_url
@@ -89,6 +91,116 @@ class CollectorTests(unittest.TestCase):
         self.cli.write_text("#!" + sys.executable + "\nimport time\ntime.sleep(1)\n")
         result = collect("test_flag", self.env, timeout=0.01)
         self.assertEqual(result["status"], "unavailable")
+
+    def test_extended_reads_pagination_and_blocks_known_unsafe_results(self):
+        env_key = self.env["FLAGSMITH_ENVIRONMENT"]
+        requested = []
+
+        def run(args, **kwargs):
+            requested.append(args[-1])
+            if "api" not in args:
+                body = {"name": "test_flag", "id": 123} if args[-3] == "feature" else {
+                    "feature": "test_flag", "enabled": True, "identity_overrides": 0, "segment_overrides": 0}
+            elif "/dependencies/" in args[-1]:
+                body = {"results": [{}], "next": None, "count": 1}
+            elif "/dependents/" in args[-1]:
+                body = {"results": [], "next": None, "count": 0}
+            elif "page=1" in args[-1]:
+                body = {"count": 2, "results": [{"id": 1, "feature": {"id": 123}, "status": "running"}],
+                        "next": f"http://localhost:8000/api/v1/environments/{env_key}/experiments/?page=2&page_size=100"}
+            else:
+                body = {"count": 2, "results": [{"id": 2, "feature": {"id": 999}, "status": "completed"}], "next": None}
+            return SimpleNamespace(returncode=0, stdout=json.dumps(body), stderr="MUST_NOT_LEAK")
+
+        with patch("collect_flagsmith.subprocess.run", side_effect=run):
+            result = collect("test_flag", self.env, extended=True)
+        self.assertEqual(result["observations"]["reported_live_dependencies_count"], 1)
+        self.assertEqual(result["observations"]["reported_target_unfinished_experiments_count"], 1)
+        self.assertTrue(any("not completed" in item for item in result["blockers"]))
+        self.assertTrue(any("dependencies count is nonzero" in item for item in result["blockers"]))
+        self.assertTrue(any("page=2" in path for path in requested))
+        self.assertIn("permissions and coverage of extended API observations", result["unknown"])
+        self.assertNotIn(env_key, json.dumps(result))
+
+    def test_extended_rejects_untrusted_next_and_permission_failure(self):
+        requested = []
+
+        def run(args, **kwargs):
+            requested.append(args[-1])
+            if "api" not in args:
+                body = {"name": "test_flag", "id": 123} if args[-3] == "feature" else {"feature": "test_flag", "enabled": True}
+                return SimpleNamespace(returncode=0, stdout=json.dumps(body))
+            if "/experiments/" in args[-1]:
+                body = {"count": 2, "results": [], "next": "https://attacker.example/path?page=2"}
+                return SimpleNamespace(returncode=0, stdout=json.dumps(body))
+            return SimpleNamespace(returncode=1, stdout="", stderr="SECRET")
+
+        with patch("collect_flagsmith.subprocess.run", side_effect=run):
+            result = collect("test_flag", self.env, extended=True)
+        self.assertIn("fully paginated experiment list", result["unknown"])
+        self.assertIn("returned live dependencies count", result["unknown"])
+        self.assertFalse(any("attacker.example" in path for path in requested))
+        self.assertNotIn("SECRET", json.dumps(result))
+
+    def test_extended_rejects_cycles_and_inconsistent_pagination(self):
+        env_key = self.env["FLAGSMITH_ENVIRONMENT"]
+        for mode in ("cycle", "count", "unknown_status"):
+            def run(args, **kwargs):
+                if "api" not in args:
+                    data = {"name": "test_flag", "id": 123} if args[-3] == "feature" else {"feature": "test_flag", "enabled": True}
+                elif "/experiments/" not in args[-1]:
+                    data = {"results": []}
+                elif mode == "cycle":
+                    data = {"count": 2, "results": [], "next": f"http://localhost:8000/api/v1/environments/{env_key}/experiments/?page=1"}
+                elif mode == "count":
+                    data = {"count": 1, "results": [], "next": None}
+                else:
+                    data = {"count": 1, "results": [{"id": 1, "feature": {"id": 123}, "status": "unknown"}], "next": None}
+                return SimpleNamespace(returncode=0, stdout=json.dumps(data))
+            with self.subTest(mode=mode), patch("collect_flagsmith.subprocess.run", side_effect=run):
+                result = collect("test_flag", self.env, extended=True)
+                self.assertIn("fully paginated experiment list", result["unknown"])
+                self.assertNotIn("reported_target_experiments_count", result["observations"])
+
+    def test_dependency_shape_is_fail_closed_and_positive_signal_preserved(self):
+        examples = [({"results": []}, False, False), ({"results": [], "next": None}, True, False),
+                    ({"results": [], "next": None, "count": 1}, False, False),
+                    ({"results": [], "next": None, "count": False}, False, False),
+                    ({"results": [{}]}, False, True),
+                    ({"results": [{}], "next": None, "count": 2}, False, True)]
+        for dep, complete, positive in examples:
+            def run(args, **kwargs):
+                if "api" not in args:
+                    data = {"name": "test_flag", "id": 123} if args[-3] == "feature" else {"feature": "test_flag", "enabled": True}
+                elif "/experiments/" in args[-1]:
+                    data = {"count": 0, "results": [], "next": None}
+                else:
+                    data = dep
+                return SimpleNamespace(returncode=0, stdout=json.dumps(data))
+            with self.subTest(dep=dep), patch("collect_flagsmith.subprocess.run", side_effect=run):
+                result = collect("test_flag", self.env, extended=True)
+                self.assertEqual("reported_live_dependencies_count" in result["observations"], complete)
+                self.assertEqual("returned live dependencies count" in result["unknown"], not complete)
+                self.assertEqual("minimum_returned_live_dependencies_count" in result["observations"], positive)
+
+    def test_repeated_experiment_ids_or_skipped_pages_are_unknown(self):
+        env_key = self.env["FLAGSMITH_ENVIRONMENT"]
+        for mode in ("repeated_ids", "skipped_page"):
+            def run(args, **kwargs):
+                if "api" not in args:
+                    data = {"name": "test_flag", "id": 123} if args[-3] == "feature" else {"feature": "test_flag", "enabled": True}
+                elif "/experiments/" not in args[-1]:
+                    data = {"results": [], "next": None}
+                elif mode == "skipped_page":
+                    data = {"count": 2, "results": [], "next": f"http://localhost:8000/api/v1/environments/{env_key}/experiments/?page=3"}
+                else:
+                    data = {"count": 2, "results": [{"id": 1, "feature": {"id": 123}, "status": "running"},
+                                                    {"id": 1, "feature": {"id": 123}, "status": "completed"}], "next": None}
+                return SimpleNamespace(returncode=0, stdout=json.dumps(data))
+            with self.subTest(mode=mode), patch("collect_flagsmith.subprocess.run", side_effect=run):
+                result = collect("test_flag", self.env, extended=True)
+                self.assertIn("fully paginated experiment list", result["unknown"])
+                self.assertNotIn("reported_target_experiments_count", result["observations"])
 
 
 if __name__ == "__main__":

@@ -98,7 +98,7 @@ class LiveFlagsmithCLITests(unittest.TestCase):
             with self.subTest(scenario="ordinary" if name == "new_checkout" else "targeted"):
                 try:
                     env = dict(os.environ, FLAG_RETIREMENT_CLI=self.cli)
-                    run = subprocess.run([sys.executable, str(collector), name], env=env, stdin=subprocess.DEVNULL,
+                    run = subprocess.run([sys.executable, str(collector), name, "--extended"], env=env, stdin=subprocess.DEVNULL,
                                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=70, check=False)
                 except (OSError, subprocess.TimeoutExpired):
                     self.fail("Live collector process did not complete")
@@ -120,6 +120,11 @@ class LiveFlagsmithCLITests(unittest.TestCase):
                 blockers = result.get("blockers")
                 self.assertTrue(isinstance(blockers, list) and len(blockers) > 0,
                                 "Collector must report the incomplete evidence blocker")
+                self.assertTrue(type(result.get("observations", {}).get("reported_target_experiments_count")) is int,
+                                "Expected a paginated experiment count from the local demo")
+                for direction in ("dependencies", "dependents"):
+                    self.assertTrue("returned live " + direction + " count" in unknown,
+                                    "Local dependency response lacks explicit pagination metadata and must remain unknown")
                 if name == "targeted_pricing":
                     count = result.get("observations", {}).get("reported_identity_overrides_count")
                     self.assertTrue(type(count) is int and count > 0, "Expected a nonzero reported identity override")

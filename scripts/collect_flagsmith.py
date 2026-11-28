@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import sys
 from datetime import datetime, timezone
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs, urlencode
 
 
 def override_count(value):
@@ -33,7 +33,7 @@ def valid_api_url(value):
         return False
 
 
-def collect(feature, env=None, timeout=30):
+def collect(feature, env=None, timeout=30, extended=False):
     """Read two CLI responses; never emit the target name, environment or raw errors."""
     env = dict(os.environ if env is None else env)
     unknown = ["scope outside the selected environment", "all users and applications",
@@ -112,14 +112,114 @@ def collect(feature, env=None, timeout=30):
             if count > 0:
                 result["blockers"].append("A reported " + field + " count is nonzero; automatic cleanup is blocked.")
     result["blockers"].append("Zero or missing override counts do not establish complete coverage.")
+    if extended:
+        feature_id = feature_data.get("id")
+        environment = env["FLAGSMITH_ENVIRONMENT"]
+        if type(feature_id) is not int or feature_id <= 0 or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", environment):
+            result["blockers"].append("Extended API reads require a verified numeric feature ID and literal environment identifier.")
+            return result
+        prefix = f"/api/v1/environments/{environment}"
+
+        def read_api(path):
+            try:
+                response = subprocess.run([cli, "--no-input", "--json", "--api-url", api_url,
+                                           "--project", env["FLAGSMITH_PROJECT"], "--environment", environment,
+                                           "api", "-X", "GET", path.lstrip("/")], env=env,
+                                          stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                          text=True, timeout=timeout, check=False)
+                if response.returncode != 0:
+                    return None
+                value = json.loads(response.stdout)
+                return value if isinstance(value, dict) else None
+            except (OSError, subprocess.TimeoutExpired, UnicodeError, ValueError):
+                return None
+
+        # The local OpenAPI schema describes two different live-edge endpoints.
+        # Only count returned edges: pending changes and permission coverage remain unknown.
+        for direction in ("dependencies", "dependents"):
+            page = read_api(f"{prefix}/features/{feature_id}/{direction}/")
+            returned = page.get("results") if isinstance(page, dict) else None
+            if isinstance(returned, list) and returned:
+                result["observations"][f"minimum_returned_live_{direction}_count"] = len(returned)
+                result["blockers"].append(f"A reported live {direction} count is nonzero; automatic cleanup is blocked.")
+            if (isinstance(page, dict) and isinstance(page.get("results"), list) and
+                    "next" in page and page["next"] is None and
+                    ("count" not in page or (type(page["count"]) is int and page["count"] >= 0 and page["count"] == len(page["results"])) )):
+                count = len(page["results"])
+                result["observations"][f"reported_live_{direction}_count"] = count
+            else:
+                result["unknown"].append(f"returned live {direction} count")
+                result["blockers"].append(f"The live {direction} response could not be fully read.")
+
+        # Reconstruct pages ourselves; never send an untrusted next URL to the CLI.
+        path = f"{prefix}/experiments/"
+        next_page = 1
+        visited = set()
+        all_experiments = []
+        expected_count = None
+        complete = False
+        for _ in range(100):
+            if next_page in visited:
+                break
+            visited.add(next_page)
+            page = read_api(path + "?" + urlencode({"page": next_page, "page_size": 100}))
+            if not isinstance(page, dict) or type(page.get("count")) is not int or page["count"] < 0 or not isinstance(page.get("results"), list) or "next" not in page:
+                break
+            if expected_count is None:
+                expected_count = page["count"]
+            if page["count"] != expected_count:
+                break
+            all_experiments.extend(page["results"])
+            next_url = page["next"]
+            if next_url is None:
+                complete = len(all_experiments) == expected_count
+                break
+            if not isinstance(next_url, str):
+                break
+            try:
+                u = urlsplit(next_url)
+                origin = urlsplit(api_url)
+                query = parse_qs(u.query, strict_parsing=True)
+                if (u.path != path or u.fragment or u.username or u.password or
+                        ((u.scheme or u.netloc) and (u.scheme, u.netloc) != (origin.scheme, origin.netloc)) or
+                        set(query) - {"page", "page_size"} or len(query.get("page", [])) != 1 or
+                        ("page_size" in query and query["page_size"] != ["100"]) or
+                        not re.fullmatch(r"[1-9][0-9]*", query["page"][0])):
+                    break
+                candidate_page = int(query["page"][0])
+                if candidate_page != next_page + 1:
+                    break
+                next_page = candidate_page
+            except (ValueError, TypeError):
+                break
+        if complete:
+            # Reject unrecognised row schemas and status values, rather than skipping them.
+            statuses = {"created", "running", "paused", "completed"}
+            if all(isinstance(row, dict) and type(row.get("id")) is int and row["id"] > 0 and isinstance(row.get("feature"), dict) and
+                   type(row["feature"].get("id")) is int and row.get("status") in statuses
+                   for row in all_experiments) and len({row["id"] for row in all_experiments}) == len(all_experiments):
+                matches = [row for row in all_experiments if row["feature"]["id"] == feature_id]
+                pending = sum(row["status"] in {"created", "running", "paused"} for row in matches)
+                result["observations"]["reported_target_experiments_count"] = len(matches)
+                result["observations"]["reported_target_unfinished_experiments_count"] = pending
+                if pending:
+                    result["blockers"].append("A reported target experiment is not completed; automatic cleanup is blocked.")
+            else:
+                complete = False
+        if not complete:
+            result["unknown"].append("fully paginated experiment list")
+            result["blockers"].append("Experiments could not be completely inspected.")
+        # We cannot independently establish authorization completeness, pending changes, or other environments.
+        result["unknown"].append("permissions and coverage of extended API observations")
     return result
 
 
 def main():
     parser = argparse.ArgumentParser(description="Collect partial read-only Flagsmith observations; not a safety decision.")
     parser.add_argument("feature", help="one literal feature name")
+    parser.add_argument("--extended", action="store_true", help="also inspect scoped live dependency edges and experiments")
     args = parser.parse_args()
-    result = collect(args.feature)
+    result = collect(args.feature, extended=args.extended)
     print(json.dumps(result, indent=2))
     return 0 if result["status"] == "partial" else 1
 
