@@ -29,3 +29,19 @@ The demo's unit tests use a fake client. The optional live SDK test requires a d
 The [implementation plan](IMPLEMENTATION_PLAN.md) documents product reasoning, scope, safety gates and remaining work. [Integration results](docs/integration-results.md), the [reviewer-applied live cleanup](docs/isolated-live-code-cleanup.md), [agent evaluation](docs/simulated-agent-positive.md) and the [reproducible synthetic fixture](evaluations/synthetic-positive/README.md) describe what was actually exercised. These are not a complete real-world end-to-end retirement. Real-world consumer coverage, behavior across SDKs and agent reliability are not established. Report actual commands, versions and outcomes rather than substituting mocks for live verification.
 
 Hackathon target: [Toggle Wars](https://www.wemakedevs.org/hackathons/flagsmith), Track 04, with Track 02 as a possible secondary entry. [Demo recording runbook](docs/demo-runbook.md) separates the live blocked case from the simulated positive case and records remaining submission checks. No submission or demo video has been completed yet.
+
+## 29 November review checkpoint
+
+Fresh local checks: **37 Python tests run, 35 passed, 2 live tests skipped**;
+**2 synthetic fixture checks passed**; **6 demo Node tests passed**.
+The collector rejects malformed API hostnames. New regression checks cover extended
+read identifier constraints, feature-name limits and the edit/archive boundary.
+
+A [second simulated cleanup exercise](docs/simulated-agent-positive-second-run.md)
+retained Fast checkout and left unrelated flag behavior intact. It used mock CLI
+responses and simulated approval, not a live Flagsmith instance.
+
+A silent, captioned evidence walkthrough has been prepared. It is an edited
+presentation of source, actual local diff/test output and clearly attributed
+historical evidence, **not a live screen recording**. A fresh real Flagsmith demo
+and an actual submission remain unverified. See [STATUS.md](STATUS.md).
