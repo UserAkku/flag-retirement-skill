@@ -192,18 +192,28 @@ def collect(feature, env=None, timeout=30, extended=False):
                 next_page = candidate_page
             except (ValueError, TypeError):
                 break
+        # Preserve an independently identifiable positive even if a later page
+        # fails; incomplete pagination remains unknown and is never treated as zero.
+        observed_unfinished = any(
+            isinstance(row, dict) and type(row.get("id")) is int and row["id"] > 0 and
+            isinstance(row.get("feature"), dict) and type(row["feature"].get("id")) is int and
+            row["feature"]["id"] == feature_id and isinstance(row.get("status"), str) and
+            row["status"] in {"created", "running", "paused"}
+            for row in all_experiments
+        )
+        if observed_unfinished:
+            result["blockers"].append("A reported target experiment is not completed; automatic cleanup is blocked.")
+
         if complete:
             # Reject unrecognised row schemas and status values, rather than skipping them.
             statuses = {"created", "running", "paused", "completed"}
             if all(isinstance(row, dict) and type(row.get("id")) is int and row["id"] > 0 and isinstance(row.get("feature"), dict) and
-                   type(row["feature"].get("id")) is int and row.get("status") in statuses
+                   type(row["feature"].get("id")) is int and isinstance(row.get("status"), str) and row["status"] in statuses
                    for row in all_experiments) and len({row["id"] for row in all_experiments}) == len(all_experiments):
                 matches = [row for row in all_experiments if row["feature"]["id"] == feature_id]
                 pending = sum(row["status"] in {"created", "running", "paused"} for row in matches)
                 result["observations"]["reported_target_experiments_count"] = len(matches)
                 result["observations"]["reported_target_unfinished_experiments_count"] = pending
-                if pending:
-                    result["blockers"].append("A reported target experiment is not completed; automatic cleanup is blocked.")
             else:
                 complete = False
         if not complete:
