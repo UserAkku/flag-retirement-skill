@@ -24,11 +24,16 @@ def override_count(value):
 def valid_api_url(value):
     try:
         parsed = urlsplit(value)
-        if not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
+        hostname = parsed.hostname
+        if not hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
+            return False
+        # Reject whitespace and characters outside DNS/punycode/IPv6-literal
+        # hostnames; urlsplit alone accepts e.g. a leading space.
+        if hostname != "::1" and not re.fullmatch(r"[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?", hostname):
             return False
         if parsed.scheme == "https":
             return True
-        return parsed.scheme == "http" and parsed.hostname in ("localhost", "127.0.0.1", "::1")
+        return parsed.scheme == "http" and hostname in ("localhost", "127.0.0.1", "::1")
     except ValueError:
         return False
 
