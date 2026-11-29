@@ -124,3 +124,56 @@ https://docs.flagsmith.com/managing-flags/scheduled-flags . Reads are separate
 point-in-time observations and are not an atomic lock. A constructed sole-
 consumer sandbox can establish its own test scope, not discover every real
 consumer of another flag. The exact Cloud cleanup decision remains required.
+
+
+## Real reviewer-applied cleanup, PR, merge and local release verification
+
+At 13:45 IST the owner explicitly delegated the disposable sandbox's product
+choice. We selected Fast checkout unconditionally, including failure/offline
+cases, with Classic fallback and flag-based rollback removed. This decision is
+specific to checkout_release_demo, not customer applications or other flags.
+The proposed sandbox source at baseline 1fa1950 was compared against current
+main 49054a8; only the unrelated README differed. Fresh reads of every scoped
+category above were repeated immediately before the edit and matched the plan.
+No atomic lock against later Cloud changes is claimed.
+
+The reviewer followed the actual skill and changed only the sandbox application
+and related tests. It removed the target evaluation and now-unused SDK startup.
+The app no longer imports the SDK, requires an SDK key, or initializes a network
+client. Tests require Fast without accessing an SDK and explicitly check the
+accepted removal of Classic fallback. This was reviewer-applied, not a separately
+invoked autonomous coding-agent run.
+
+A real PR was created, reviewed against the exact two-file diff, and merged:
+https://github.com/UserAkku/flag-retirement-skill/pull/1 . The exact merge revision
+is 9cfb1b0249c545549a28749acfac2ca2ae4e1bbf. Both push and PR CI passed; the merge
+revision's CI also passed:
+https://github.com/UserAkku/flag-retirement-skill/actions/runs/46241976639 .
+The first immediate PR API response was stale and still said open; a subsequent
+fresh read confirmed merged/closed and the fetched merge commit matched.
+
+The exact merge was checked out into a separate clean local release directory.
+Sandbox tests passed 3/3; existing demo tests 9/9; Python 42 ran, 40 passed and
+2 opt-in live checks skipped. Both declared localhost test consumers were then
+started from that release: Development on 127.0.0.1:4281 and Production on
+127.0.0.1:4282. Each actual HTTP response returned Fast checkout and the exact
+merge SHA. Both loaded the same application SHA-256:
+ac275a49b393e554830068403c3134fff27a4165c7101bdb1a503349f68bcd8a.
+Both processes were stopped after observation; the old baseline processes were
+already stopped. The HTTP harness itself makes no Flagsmith evaluation.
+
+A scoped exact-key search found no checkout_release_demo reference in the
+executable sandbox app or its tests. Names in documentation and Git history are
+retained as evidence, not running consumers. The generic hasFeature property in
+a negative test is a fake trap, not a Flagsmith SDK invocation. This positive
+scope is constructed and trusts the local operator; it is not a claim that all
+internet clients were discovered. Analytics absence was not used as zero-usage
+proof. Direct code inspection, process lifecycle and observed release revision
+are the evidence for these declared consumers.
+
+Fresh post-release management reads again found the original unarchived feature
+and no configuration drift in the categories above. A separate exact archive
+decision has been requested but is not yet granted. No archive or deletion has
+occurred. This now demonstrates a real reviewer-applied code cleanup, actual PR
+and merge, and bounded local test deployment. It still does not establish a
+portable autonomous live-agent workflow or production consumer safety.
