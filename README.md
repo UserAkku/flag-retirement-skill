@@ -45,3 +45,11 @@ A silent, captioned evidence walkthrough has been prepared. It is an edited
 presentation of source, actual local diff/test output and clearly attributed
 historical evidence, **not a live screen recording**. A fresh real Flagsmith demo
 and an actual submission remain unverified. See [STATUS.md](STATUS.md).
+
+
+### Fresh hosted evaluation
+
+[Disposable Cloud evaluation](docs/cloud-evaluation.md) records real CLI reads,
+a real identity-override blocker, detection of an unexpected multivariate flag
+and a passing real SDK check on 29 November. It also records missing coverage
+and the resulting read-only stop. No full live cleanup or archive is claimed.
