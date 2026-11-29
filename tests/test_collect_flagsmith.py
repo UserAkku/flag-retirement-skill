@@ -286,5 +286,45 @@ class CollectorTests(unittest.TestCase):
             self.assertTrue(valid_api_url(value))
 
 
+    def test_bad_experiment_metadata_does_not_hide_positive_target_row(self):
+        target = {"id": 42, "feature": {"id": 123}, "status": "running"}
+        for payload in ({"results": [target]},
+                        {"count": "1", "results": [target], "next": None},
+                        {"count": -1, "results": [target], "next": None}):
+            def run(args, **kwargs):
+                if "api" not in args:
+                    data = {"name": "test_flag", "id": 123} if args[-3] == "feature" else {"feature": "test_flag", "enabled": True}
+                elif "/experiments/" in args[-1]:
+                    data = payload
+                else:
+                    data = {"results": [], "next": None}
+                return SimpleNamespace(returncode=0, stdout=json.dumps(data))
+            with self.subTest(payload=payload), patch("collect_flagsmith.subprocess.run", side_effect=run):
+                result = collect("test_flag", self.env, extended=True)
+                self.assertIn("fully paginated experiment list", result["unknown"])
+                self.assertNotIn("reported_target_experiments_count", result["observations"])
+                self.assertTrue(any("target experiment is not completed" in b for b in result["blockers"]))
+
+
+    def test_changed_page_count_retains_later_positive_experiment(self):
+        key = self.env["FLAGSMITH_ENVIRONMENT"]
+        def run(args, **kwargs):
+            if "api" not in args:
+                data = {"name": "test_flag", "id": 123} if args[-3] == "feature" else {"feature": "test_flag", "enabled": True}
+            elif "/experiments/" not in args[-1]:
+                data = {"results": [], "next": None}
+            elif "page=1" in args[-1]:
+                data = {"count": 2, "results": [{"id": 1, "feature": {"id": 999}, "status": "completed"}],
+                        "next": f"http://localhost:8000/api/v1/environments/{key}/experiments/?page=2&page_size=100"}
+            else:
+                data = {"count": 3, "results": [{"id": 2, "feature": {"id": 123}, "status": "paused"}], "next": None}
+            return SimpleNamespace(returncode=0, stdout=json.dumps(data))
+        with patch("collect_flagsmith.subprocess.run", side_effect=run):
+            result = collect("test_flag", self.env, extended=True)
+        self.assertIn("fully paginated experiment list", result["unknown"])
+        self.assertNotIn("reported_target_experiments_count", result["observations"])
+        self.assertTrue(any("target experiment is not completed" in b for b in result["blockers"]))
+
+
 if __name__ == "__main__":
     unittest.main()
