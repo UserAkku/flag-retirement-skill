@@ -33,7 +33,7 @@ def valid():
                     "post_deploy_reference_scan_complete": True, "no_remaining_references": True,
                     "usage_coverage_complete": True, "no_remaining_usage": True,
                     "fresh_state_rechecked": True, "explicit_archive_approval": True,
-                    "planned_fingerprint": "sha256:123", "current_fingerprint": "sha256:123"}}
+                    "planned_fingerprint": "sha256:" + "a" * 64, "current_fingerprint": "sha256:" + "a" * 64}}
 
 
 class EvidenceTests(unittest.TestCase):
@@ -95,6 +95,13 @@ class EvidenceTests(unittest.TestCase):
             data = valid()
             data["archive"].update(update)
             self.assertFalse(assess(data)["archive"]["eligible"])
+
+    def test_matching_malformed_archive_fingerprints_still_block(self):
+        for value in ("same-label", "sha256:123", "sha256:" + "G" * 64, "sha256:" + "a" * 63):
+            data = valid()
+            data["archive"].update(planned_fingerprint=value, current_fingerprint=value)
+            self.assertFalse(assess(data)["archive"]["eligible"])
+            self.assertTrue(assess(data)["edit"]["eligible"])
 
     def test_changed_revision_and_unknown_purpose_block(self):
         data = valid()
