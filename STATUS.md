@@ -22,7 +22,7 @@ Updated 29 November 2026. [Implementation plan](IMPLEMENTATION_PLAN.md) is the s
 - Validate evidence coverage for experiments, dependencies, pending and scheduled changes, plus all required environments, consumers and deployed revisions. Missing evidence must remain unknown and block automation.
 - Verify post-merge and post-deployment archive flow end-to-end in a disposable setup, or describe it as an untested handoff. Archiving an isolated test flag alone is not proof of the workflow.
 - Expand token measurements to repeated comparable baseline and skill runs, including a supported complete cleanup. Record resolved model, cache and outcome; do not invent unavailable measurements or claim savings from the current blocked-case result.
-- Prepare and review a short demo video, check hackathon submission form and submit before deadline. None of those actions has been completed.
+- A captioned evidence walkthrough exists, but a fresh working demo and user review remain open. Verify the actual submission form and registration. Do not submit without the user's separate explicit go.
 
 Do not treat these tests or this prototype as a production safety guarantee. The [research record](docs/real-cli-evaluation.md) states precisely which API results were observed and what remains unverified.
 
@@ -54,3 +54,26 @@ Remaining: obtain access to the existing WeMakeDevs account, verify registration
 and actual form requirements, review the submission/video, and submit only when
 its content and authority are established. The live-agent positive and full
 post-deployment archive acceptance gaps above remain open.
+
+
+## 29 November morning checkpoint
+
+- Fetched the current default branch before continuing; baseline was `171923a`.
+- Reproduced a URL-validation gap: Python URL parsing silently normalized leading
+  whitespace and embedded control characters, and accepted malformed port text.
+  The collector now rejects those inputs before any CLI subprocess is started.
+  Regression tests cover normalization, invalid ports and non-string values.
+- Fresh offline verification: 38 Python tests ran, 36 passed and 2 opt-in live
+  tests skipped; 2 synthetic fixture checks and 6 demo Node tests passed.
+  `git diff --check` passed. No new live test is implied by these results.
+- Rechecked access: Docker, Podman, the original local instance, Flagsmith CLI
+  and the prior standalone coding-agent CLI are not installed here. A fresh live
+  environment is still being investigated; no new live cleanup is claimed.
+- Inspected the actual Flagsmith Cloud signup form. It offers a free plan and
+  requires name, email and password; no account has been created. Account/email
+  approval remains separate from the request to complete pending engineering.
+- The 2:25 evidence walkthrough was delivered privately to the project owner.
+  It is not a fresh live demo, not shared with judges and not submitted.
+- Hard delivery gate: show the complete submission to the user and wait for
+  their explicit go before submitting on WeMakeDevs. Login or registration is
+  not submission approval.
