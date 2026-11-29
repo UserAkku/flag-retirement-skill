@@ -73,8 +73,8 @@ Every gate requires JSON `true` exactly; absent, `null`, `false`, `1`, or a stri
     "no_remaining_usage": true,
     "fresh_state_rechecked": true,
     "explicit_archive_approval": true,
-    "planned_fingerprint": "sha256:example",
-    "current_fingerprint": "sha256:example"
+    "planned_fingerprint": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "current_fingerprint": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   }
 }
 ```
@@ -88,7 +88,7 @@ This is an illustrative shape only, not real evidence. In particular:
 - `no_dependencies` covers both inbound and outbound dependencies. Flagsmith-specific checks require verified CLI/API compatibility; unavailable checks are unknown. `no_pending_changes` includes scheduled and pending changes. An empty list must not be inferred from failed or incomplete queries.
 - `supported_direct_boolean_only` and `no_dynamic_or_unresolved_references` are assertions based on inspection, not a claim that text search catches every usage. Inspect SDK fallback/offline paths and evaluation/branch side effects; unknowns block the edit. `side_effects_preserved` must be true. `fallback_behavior_preserved` must either be true, or be explicitly false with the separately documented and approved change described below. The helper cannot verify any of those claims. The pre-edit revision must equal the actual scanned code snapshot.
 - `usage_coverage_complete` and `no_remaining_usage` require positive evidence with adequate telemetry coverage and a suitable observation window. Disabled, delayed or absent analytics cannot establish zero usage. There may be no way to establish these for some teams; archive must then remain blocked.
-- Fingerprints must come from a canonical digest of all relevant freshly re-read flag settings and scope, not an arbitrary matching label. The helper only compares strings and cannot confirm fingerprint quality or freshness.
+- Fingerprints must come from a canonical digest of all relevant freshly re-read flag settings and scope, not an arbitrary matching label. The helper requires the sha256: prefix and 64 lowercase hexadecimal digits, then compares strings. It cannot confirm fingerprint quality or freshness.
 - Archive authorization must follow actual merge and verified deployments, a fresh state check and a separate explicit human decision. This checklist never performs archival. Flagsmith archive is project-wide and does not prove applications stopped receiving/using the flag.
 - `cleanup_diff_reviewed` and `required_checks_passed` require independently verified reviewer/check results for the merged cleanup revision. This conservative helper requires `tested_revision` to match `merged_revision` exactly. If CI only tested a pre-merge SHA, or equivalence cannot be demonstrated by testing the merge commit, report the checks as unavailable and stop instead of inventing an identity match.
 - The post-deployment scan must bind `post_deploy_scanned_repository_id` to the selected repository and `post_deploy_scanned_revision` to the verified merge revision. This intentionally conservative rule blocks newer descendant commits unless they are separately verified and the workflow adapted; matching strings are not proof that the scan actually ran or that all deployed consumers match. The pre-edit scan revision can differ from the merged cleanup revision.
