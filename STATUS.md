@@ -121,3 +121,22 @@ Verdict: working assessment prototype, not a verified complete real retirement l
 QA reproduced two additional demo bugs and fixed them: reconnecting anonymously after an identified session retained the old identity, and a malformed local HTTP request target crashed the server. Each connection now uses a new SDK instance; overlapping connects are blocked and recover after failure. Malformed URLs return HTTP 400 without stopping the allowlisted localhost server. New regressions exercise context changes, concurrency/failure and malformed requests. Real Cloud browser sequence was re-run: anonymous Experimental pricing, test-identity Standard pricing, cleared-identity Experimental pricing.
 
 Fresh Python: 42 ran, 40 passed, 2 local-only live checks skipped. Synthetic checks: 2 passed. Node demo tests: 9 passed. Separate Cloud SDK: 1 passed, no skip. npm production audit: zero known vulnerabilities at this check, not proof of no vulnerabilities. The staged hackathon form is unsubmitted; compliant YouTube/Loom hosting is still pending.
+
+
+## 29 November 13:50 IST real Cloud lifecycle checkpoint
+
+- Owner delegated the disposable Fast/fallback product decision. Exact fresh state
+  and source were rechecked before cleanup. Only sandbox app/tests changed.
+- Real PR 1 merged: https://github.com/UserAkku/flag-retirement-skill/pull/1 .
+  Merge 9cfb1b0249c545549a28749acfac2ca2ae4e1bbf; merge CI green at
+  https://github.com/UserAkku/flag-retirement-skill/actions/runs/46241976639 .
+- Exact merge independently tested: sandbox3/3, demo9/9, Python40 passes/2 skips.
+- Both localhost releases returned Fast and that exact merge revision with matching
+  source hashes. SDK import/evaluation is absent. Both processes were stopped.
+- Fresh post-release configuration reads matched the plan. Separate exact archive
+  decision requested, not granted or executed. No permanent deletion.
+- Evidence class: reviewer-applied real Cloud, actual PR/merge and local test
+  deployment. Not autonomous CLI-agent, public hosting or customer deployment.
+- Practical video revision uses real browser targeting/reset footage plus actual
+  merged diff/test/local-release command execution. Voiceover/final review remain.
+  No YouTube upload or hackathon submission has occurred.
