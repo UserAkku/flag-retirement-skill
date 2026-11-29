@@ -40,6 +40,18 @@ class CollectorTests(unittest.TestCase):
         self.assertNotIn("SDK_KEY", json.dumps(result))
         self.assertNotIn("test_flag", json.dumps(result))
 
+    def test_environment_value_and_archived_feature_are_explicit_blockers(self):
+        for value_field in ("value", "feature_state_value"):
+            for value in (False, 0, "", "private remote config"):
+                self.env["FAKE_FLAG"] = json.dumps({"feature": "test_flag", "enabled": True, value_field: value})
+                result = collect("test_flag", self.env)
+                self.assertTrue(result["observations"]["reported_non_null_environment_value"])
+                self.assertTrue(any("non-null environment" in item for item in result["blockers"]))
+                self.assertNotIn("private remote config", json.dumps(result))
+        self.env["FAKE_FEATURE"] = json.dumps({"id": 123, "name": "test_flag", "is_archived": True})
+        result = collect("test_flag", self.env)
+        self.assertTrue(result["observations"]["reported_archived"])
+
     def test_zero_count_does_not_certify_absence_or_readiness(self):
         self.env["FAKE_FLAG"] = json.dumps({"feature": "test_flag", "enabled": True, "identity_overrides": 0, "segment_overrides": []})
         result = collect("test_flag", self.env)
