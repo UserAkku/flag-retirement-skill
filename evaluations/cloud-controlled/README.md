@@ -44,3 +44,10 @@ This constructed test trusts its operator and Cloud service. Source/configuratio
 snapshots are not atomic locks. No API was claimed to discover every internet
 consumer. No absent analytics was interpreted as no usage. Detailed observations,
 failures, review gates and limitations are in [Cloud evaluation](../../docs/cloud-evaluation.md).
+
+
+Separate project-wide archive was completed and API-readback verified at
+14:50 IST on 29 November after fresh gates and the owner's decision delegation.
+No permanent deletion. This remains a reviewer-applied controlled Cloud run,
+not an independently invoked autonomous live-agent positive or production
+rollout. See the latest section of ../../docs/cloud-evaluation.md.
