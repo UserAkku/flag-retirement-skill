@@ -162,7 +162,7 @@ def assess(data):
     ):
         require(state, field, True, label, archive)
     old_fp, new_fp = state.get("planned_fingerprint"), state.get("current_fingerprint")
-    if not isinstance(old_fp, str) or not old_fp.strip() or old_fp != new_fp:
+    if not isinstance(old_fp, str) or re.fullmatch(r"sha256:[0-9a-f]{64}", old_fp) is None or old_fp != new_fp:
         archive.append("Flag state fingerprint is missing or changed; reassess.")
     merged, tested = state.get("merged_revision"), state.get("tested_revision")
     if not isinstance(merged, str) or not merged.strip() or merged != tested:
