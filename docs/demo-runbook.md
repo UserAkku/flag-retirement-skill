@@ -1,6 +1,6 @@
 # Demo recording runbook
 
-This is a proposed recording outline, not a claim that a video has been recorded or a submission made. The hackathon requires a short video showing the working project; the public rules do not specify a duration. Prioritize a clear uninterrupted demonstration over a target runtime.
+This is a proposed recording outline, not a claim that a video has been recorded or a submission made. The public rules require a short working-project video. The authenticated submission form additionally requires a YouTube/Loom link under 3 minutes. Keep the complete cut below that form limit; the public rules alone do not state it.
 
 ## Before recording
 
@@ -27,3 +27,21 @@ The collector command in the live unsafe case is `python3 scripts/collect_flagsm
 - Ensure the public repository points to the actual evaluated commit, instructions are reproducible, and the video agrees with the current code and evidence. Hide secrets and synthetic identities where appropriate.
 - Track 04 judges the complete workflow, token efficiency, CLI use and safety. The recorded synthetic cleanup and live blocked assessment do **not** by themselves prove a complete real Flagsmith cleanup or post-deployment archive. Explain the actual state instead of presenting staged or simulated steps as live.
 - The schedule lists the deadline as **29 November 2026, 8:00 PM IST**. Recheck the event page and actual submission interface before submitting. Do not assume a PR, video upload or submission has happened until its destination confirms it.
+
+
+## Current cut review, 29 November
+
+The current 1:34 narrated cut shows the redesigned real browser SDK, skill,
+reviewer-applied real Cloud cleanup, merged PR and recreated local releases.
+It is an interim section, not the approved final video. Improve the final cut by
+adding actual sanitized read-only blocker output, then a concise results/token
+closing. Show baseline 36,255, original skill 75,331 and revised skill 37,186
+input tokens as historical single blocked-case runs, not savings. Keep these
+labels visible: reviewer-applied, localhost test releases, archive pending.
+An independent live coding-agent positive remains unverified. The UI is a
+supporting demo, not the skill itself. Never let attractive UI replace evidence
+of the skill's decisions or CLI use. Archive footage must show a real approved
+operation and readback, or the video must say the archive gate remains closed.
+
+The user must review the complete final video before hosting. Submission also
+requires a separate explicit go-ahead. Do not infer either from code approval.
