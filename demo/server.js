@@ -13,7 +13,14 @@ const port = Number(process.env.PORT || 4173);
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid PORT');
 
 createServer(async (request, response) => {
-  const entry = files.get(new URL(request.url, 'http://localhost').pathname);
+  let pathname;
+  try {
+    pathname = new URL(request.url, 'http://localhost').pathname;
+  } catch {
+    response.writeHead(400).end('Bad request');
+    return;
+  }
+  const entry = files.get(pathname);
   if (!entry) {
     response.writeHead(404).end('Not found');
     return;
