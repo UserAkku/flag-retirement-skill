@@ -114,6 +114,12 @@ def collect(feature, env=None, timeout=30, extended=False):
         return fail("Environment flag target could not be verified from the response.")
     if not matched:
         return fail("Environment flag response did not match the requested feature.")
+    if flag_data.get("feature_state_value") is not None or flag_data.get("value") is not None:
+        result["observations"]["reported_non_null_environment_value"] = True
+        result["blockers"].append("A non-null environment value was reported; boolean-only cleanup requires investigation.")
+    if feature_data.get("is_archived") is True:
+        result["observations"]["reported_archived"] = True
+        result["blockers"].append("The feature is already archived; reassess its lifecycle rather than proposing ordinary cleanup.")
     result["status"] = "partial"
     result["observations"]["feature_response_name_matched"] = True
     result["observations"]["flag_response_feature_matched"] = True
