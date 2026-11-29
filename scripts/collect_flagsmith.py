@@ -88,6 +88,15 @@ def collect(feature, env=None, timeout=30, extended=False):
         return fail("Feature read failed or returned unexpected JSON; inspect access and CLI version privately.")
     if feature_data.get("name") != feature:
         return fail("Feature response did not match the requested literal name.")
+    # Record explicit unsupported feature signals without echoing remote values.
+    # A standard type or empty variant list is never proof of boolean coverage.
+    if feature_data.get("type") == "multivariate" or (
+            isinstance(feature_data.get("variants"), list) and feature_data["variants"]):
+        result["observations"]["reported_multivariate_configuration"] = True
+        result["blockers"].append("A multivariate configuration was reported; automatic boolean cleanup is blocked.")
+    if feature_data.get("default_value") is not None:
+        result["observations"]["reported_non_null_feature_value"] = True
+        result["blockers"].append("A non-null feature value was reported; value usage requires investigation.")
     flag_data = get("flag")
     if flag_data is None:
         return fail("Environment flag read failed or returned unexpected JSON; inspect access and CLI version privately.")
