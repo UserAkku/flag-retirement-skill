@@ -140,3 +140,15 @@ Fresh Python: 42 ran, 40 passed, 2 local-only live checks skipped. Synthetic che
 - Practical video revision uses real browser targeting/reset footage plus actual
   merged diff/test/local-release command execution. Voiceover/final review remain.
   No YouTube upload or hackathon submission has occurred.
+
+
+## End-to-end audit follow-up, 29 November 2026
+
+See [ranked findings and requirement coverage](docs/final-audit.md). Re-ran all
+offline suites on the current source. Python: 48 ran, 46 passed, 2 opt-in local
+live skips. Synthetic fixture: 2 passed. Demo: 9 passed. Cloud sandbox: 3 passed.
+Added the sandbox suite to CI. Fixed explicit environment-value/archived signals
+in the collector, malformed archive fingerprint acceptance, and fixed-port
+readback ambiguity in the evidence viewer. New regressions exercise actual
+release process teardown and permitted same-origin POST execution. No archive,
+video-host upload or hackathon submission was performed by this audit.
