@@ -79,3 +79,48 @@ Sources: [official CLI release](https://github.com/Flagsmith/flagsmith-cli/relea
 [live API schema](https://api.flagsmith.com/api/v1/swagger.json),
 [pricing](https://flagsmith.com/pricing). Account-specific links are deliberately
 not published in this public report.
+
+
+## Follow-up at 10:21 IST: free API completeness checks
+
+The earlier missing-pagination concern can be narrowed for this exact API
+contract. The current official OpenAPI schema defines DependencyList as an
+object with a required results array and no pagination fields or page parameter.
+Fresh official-CLI reads for the candidate feature returned zero dependencies
+and zero dependents in each test environment, matching that contract. This is
+version-specific live-edge coverage, not a reason to weaken the portable
+collector or infer that draft dependencies are absent.
+
+Fresh environment change-request lists and the project change-request list
+returned count 0, empty results and null next. The official scheduling guide
+states that both direct schedules and scheduled change requests are listed in
+the pending change-request area. Thus the scheduling trial prompt alone was
+not proof that API coverage was impossible. These current lists provide real
+coverage of documented pending changes; unknown external automation, future
+concurrent changes and undocumented queues are not disproved.
+
+The temporary credential was matched against owner-visible credential metadata
+as an organisation admin key with the expected expiry. No credential value or
+prefix is published. The my-permissions endpoints failed for this master-key
+identity; they are not reported as passed. Successful scoped reads and admin
+credential metadata support the stated read scope, not a universal permission
+or future-state guarantee.
+
+Additional fresh reads observed one enabled/null-value boolean default and one
+published/live version per test environment, zero candidate identity-override
+rows with complete pagination, zero project segments and zero experiments.
+The feature remains unarchived. No edit or archive followed these reads.
+
+A new localhost-only application in evaluations/cloud-controlled was prepared
+for a reviewer-applied real-Cloud exercise. Three offline checks passed. An
+initial direct import selected the CommonJS entry incorrectly and failed before
+startup; switching to the package's isomorphic.mjs entry fixed it. Real SDK
+startup then succeeded in both environments, and each local HTTP response
+returned Fast checkout. Both processes were stopped after this baseline test.
+This is a working baseline, not a deployment, cleanup, merge or archive.
+
+Sources: https://api.flagsmith.com/api/v1/swagger.json and
+https://docs.flagsmith.com/managing-flags/scheduled-flags . Reads are separate
+point-in-time observations and are not an atomic lock. A constructed sole-
+consumer sandbox can establish its own test scope, not discover every real
+consumer of another flag. The exact Cloud cleanup decision remains required.
