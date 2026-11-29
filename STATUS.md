@@ -96,3 +96,20 @@ post-deployment archive acceptance gaps above remain open.
   absent system Docker. It started, but even a minimal image could not unpack
   because subordinate user/group ID mappings are unavailable. Engine stopped;
   no Flagsmith service was started. This path does not unblock live tests.
+
+
+## Fresh Cloud checkpoint, 29 November
+
+- Owner explicitly authorized needed account creation. Created and activated a
+  free disposable Flagsmith Cloud account/project. No paid trial or payment.
+- [Fresh live evaluation](docs/cloud-evaluation.md): real CLI reads, a real
+  identity-override blocker, unexpected multivariate onboarding flag detected,
+  and real SDK integration 1/1 passed without skip.
+- Collector now surfaces multivariate/non-null-value blockers without printing
+  values, backed by regressions. Fresh offline Python suite: 42 run, 40 passed,
+  2 local-only live tests skipped. Cloud checks did not bypass their local gate.
+- Unknown scheduling, dependency coverage and consumer/side-effect evidence
+  still prevent automatic cleanup. No new PR/merge/deployment/archive/delete.
+- Separate coding-agent positive and repeated token measurements remain open.
+  Live integration success is not full lifecycle success. Submission still held
+  for the user's explicit go after preview.
