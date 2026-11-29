@@ -77,3 +77,22 @@ post-deployment archive acceptance gaps above remain open.
 - Hard delivery gate: show the complete submission to the user and wait for
   their explicit go before submitting on WeMakeDevs. Login or registration is
   not submission approval.
+
+
+### Morning follow-up
+
+- Review found another fail-closed reporting gap: a running/paused target
+  experiment on a malformed page or a page with a changed count was discarded
+  before its positive warning was recorded. Collection still stopped as
+  incomplete, but omitted a useful known blocker. Identifiable positive rows
+  are now retained before metadata validation; no incomplete list becomes zero
+  or complete. Regressions cover missing/invalid metadata and later count drift.
+- Fresh suite: 40 Python tests ran, 38 passed and 2 opt-in live tests skipped;
+  2 synthetic fixture checks and 6 demo Node tests passed.
+- Official Flagsmith CLI v2.0.0 was downloaded outside this repository and its
+  archive checked against the published SHA-256 checksum list. Version command
+  passed. This is installation verification, not live CLI integration.
+- Tried a disposable user-namespace container engine as an alternative to the
+  absent system Docker. It started, but even a minimal image could not unpack
+  because subordinate user/group ID mappings are unavailable. Engine stopped;
+  no Flagsmith service was started. This path does not unblock live tests.
