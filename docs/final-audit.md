@@ -11,13 +11,13 @@ conservative evidence gates, read-only planning, reviewed narrow JS/TS cleanup
 and a separate archive workflow. Supporting demos do not replace the skill.
 The controlled real Cloud case reached a real PR/merge and verified local
 releases. It has not established a separately invoked autonomous live agent
-positive, completed archive, general token savings or final submission.
+positive, general token savings or final submission. Separate controlled archive was later verified at 14:50 IST, as noted below.
 
 ## Ranked findings and changes
 
 | Priority | Finding | Resolution / evidence |
 | --- | --- | --- |
-| High | Complete real agent-led lifecycle is not established | Keep independent live coding-agent positive and archive explicitly open. Historical synthetic coding-agent work and reviewer-applied real work remain separate. |
+| High | Complete real agent-led lifecycle is not established | Keep independent live coding-agent positive explicitly open; separate controlled archive was subsequently verified. Historical synthetic coding-agent work and reviewer-applied real work remain separate. |
 | High | Collector missed explicit environment remote-value signals | Report a non-null environment value as a blocker, including false, zero and empty string; never echo its content. Also report an explicitly archived feature. Regression test added. Partial output still grants no authorization. |
 | Medium | Matching arbitrary archive fingerprint labels passed the checklist | Require SHA-256 shape and equality. Tests reject matching malformed labels. Caller assertions still do not authenticate observations or approval. |
 | Medium | Viewer release check could read a competing fixed-port listener | Extract exact historical app; launch each process on an OS-assigned port; read its own startup port; disable HTTP proxy use; stop/reap processes on success/failure. Integration regression verifies both ports and teardown. |
@@ -31,10 +31,10 @@ positive, completed archive, general token savings or final submission.
 | --- | --- | --- |
 | P0 safety hardening | Implemented, bounded | Collector/assessment regressions, strict boolean and target/environment/revision bindings, pagination failure tests, no arbitrary input echo. Assertions are not authenticated evidence; snapshots are non-atomic. |
 | P1 real controlled positive | Partial | Real CLI/API/SDK observations and reviewer-applied cleanup, real PR #1 and merge 9cfb1b0. Hosted Cloud plus localhost consumers, not the preferred Docker-only architecture. Separately invoked live coding-agent positive not verified. |
-| P2 lifecycle | Partial / approval gate closed | Actual merge and both declared local releases verified. Missing archive approval blocks archive. Permanent deletion excluded. Archive/SDK behavior was separately observed in earlier disposable local testing, not this full Cloud lifecycle. |
+| P2 lifecycle | Controlled reviewer workflow verified | Actual merge and both declared local releases verified. Fresh gates and owner delegation later permitted exact project-wide archive; API readback verified at 14:50 IST. Permanent deletion excluded. Archive/SDK behavior was separately observed in earlier disposable local testing, not this full Cloud lifecycle. |
 | P3 usability | Implemented, bounded | Standalone skill and references, explicit prerequisites and commands, reproducible SDK demo and local evidence viewer. Narrow supported case by design, not a generic AST rewriter or dashboard product. |
 | P4 delivery | In progress | Public repository and setup README exist; interim working video exists. Final complete cut, approved hosting link and separately approved submission remain outstanding. |
-| Track 04 full workflow | Skill covers workflow; live proof partial | Do not claim the whole real agent-led job was demonstrated when archive/live agent proof remain open. |
+| Track 04 full workflow | Skill covers workflow; live proof partial | Do not claim the whole real agent-led job was demonstrated when independent live agent proof remains open. |
 | Track 04 tokens | Measured but not a success claim | Historical blocked baseline 36,255 input; original skill 75,331; revised 37,186. One run per condition, confounded; no matched repeated positive benchmark. Current video's fresh measured agent usage is unavailable. |
 
 ## Verification
@@ -72,3 +72,13 @@ positive, completed archive, general token savings or final submission.
 The owner's original brief and later permission gates were checked privately.
 No private messages, credentials, browser state or raw agent-session logs are
 included in this report or required for reuse.
+
+
+## Post-audit lifecycle update at 14:50 IST
+
+The owner delegated the disposable archive decision. Fresh configuration had
+no drift; both exact-merge localhost releases were checked and stopped. The
+official CLI archived the exact feature; management API readback verified
+is_archived true. No deletion. The reviewer-applied Cloud lifecycle is now
+verified through separate archive within its constructed scope. This does not
+close the independent live coding-agent positive or general benchmark gaps.
