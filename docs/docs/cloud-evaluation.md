@@ -1,0 +1,81 @@
+# Disposable Flagsmith Cloud evaluation
+
+29 November 2026. Fresh live observations using Flagsmith Cloud, official CLI
+v2.0.0 and the pinned `@flagsmith/flagsmith` 12.5.0 SDK. This is a live integration
+and blocked/planning demonstration, not a completed retirement lifecycle.
+
+## Boundary
+
+A new free account and disposable organisation/project were created with the
+owner's account-creation permission. Only test flags and a synthetic identity
+were used. The dashboard displayed version 2.295.2. It automatically created
+Development and Production environments. This is hosted SaaS, not the earlier
+pinned Docker image or a closed-network test. No paid trial, payment information,
+production data or external communications were used. The free plan refused a
+second project; no upgrade was attempted.
+
+The CLI archive was checked against the release's published SHA-256 checksum
+list before use. A temporary organisation management credential is kept outside
+Git and expires on 30 November at 00:00 UTC. Credentials, SDK keys, raw identity
+responses and activation links are omitted from this report.
+
+## Real observations
+
+| Check | Observed result | Limit |
+| --- | --- | --- |
+| CLI project/environment reads | Selected project and two environments read successfully | Not proof of every external consumer |
+| Onboarding `new_checkout` | Multivariate, disabled, non-null control value and one variant | Unsupported for automatic boolean cleanup |
+| `targeted_pricing` | Default on; one synthetic identity override was created off; fresh collector reports count 1 | Known targeting blocker, not a complete inventory |
+| `payments_enabled` | Boolean on; declared operational kill switch | Preserve both operational branches |
+| `checkout_release_demo` | Separate standard feature, null default value, enabled | Candidate shape only, not approved or verified eligible |
+| Real SDK integration | 1/1 passed, no skip, reading all three application demo flags | One environment/default evaluation, not every identity |
+| Change requests | Both environment lists returned count 0, empty results and null next | Does not prove every scheduling/queue mechanism absent |
+| Versions for candidate-shaped feature | One published/live version per environment | Separate point-in-time reads, not an atomic lock |
+| Experiments | Both lists returned count 0, empty results and null next | Scoped to returned permissions/time |
+| Live dependencies and dependents | Each returned an empty `results` list | No pagination metadata; portable collector keeps completeness unknown |
+| Scheduling dashboard | Shows a paid-plan trial prompt | No trial started; missing visibility remains unknown |
+
+The first collector invocation could not find the newly downloaded CLI because
+its executable path was not configured. The invocation failed closed. After
+setting the explicit executable path, the collector returned partial live data.
+This setup failure was not reported as a successful integration.
+
+## Product changes prompted by the live check
+
+The collector now retains explicit multivariate and non-null-value warnings,
+including when a later environment read fails. It never prints the remote values.
+Regression tests cover variants, false/zero values, failed later reads and the
+fact that a standard type does not certify completeness.
+
+## Actual skill outcome
+
+Read the actual skill and evidence requirements. The identity override is a
+hard blocker. The onboarding flag is multivariate, so it is also blocked. The
+separate boolean's purpose and sole intended fixture consumer are test-operator
+declarations, not independently discovered coverage. Pending/scheduled state,
+complete dependency coverage, SDK side effects and an exact approved plan are
+not established sufficiently for automatic editing. Therefore the real workflow
+stops at a read-only handoff. No cleanup source edit, actual PR, merge, deployment,
+archive or deletion was performed. Broad permission to finish a demo does not
+make unknown evidence complete or manufacture the later exact archive decision.
+
+This live check strengthens the working blocked-case demonstration. It does not
+replace a separately invoked autonomous coding-agent positive run, repeated token
+measurement or a verified post-deployment archive. Earlier synthetic positives
+remain synthetic and earlier reviewer-applied cleanup remains historical.
+
+## Reproduce without credentials
+
+Follow the repository's normal setup and configure a disposable host/project
+with the official CLI privately. Use a known identity override for the unsafe
+case, then run `python3 scripts/collect_flagsmith.py targeted_pricing --extended`.
+The expected nonzero override warning is a positive blocker. Never turn failed
+reads or missing scheduling access into zero counts. For the real SDK test use
+`npm run test:live` with that test environment's SDK key and endpoint, outside
+source control. Existing local-only CLI smoke tests remain skipped on Cloud;
+their local-host restriction was not removed to manufacture passes.
+
+Sources: [official CLI release](https://github.com/Flagsmith/flagsmith-cli/releases/tag/v2.0.0),
+[live API schema](https://api.flagsmith.com/api/v1/swagger.json),
+[pricing](https://flagsmith.com/pricing). Account-specific links are deliberately
+not published in this public report.
