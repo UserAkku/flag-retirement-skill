@@ -113,3 +113,11 @@ post-deployment archive acceptance gaps above remain open.
 - Separate coding-agent positive and repeated token measurements remain open.
   Live integration success is not full lifecycle success. Submission still held
   for the user's explicit go after preview.
+
+## Fresh goal-vs-built QA, 29 November 2026
+
+Verdict: working assessment prototype, not a verified complete real retirement lifecycle. Fresh Cloud SDK and real blocker checks pass, but complete pending/scheduled, consumer and dependency coverage and a separately invoked live positive coding-agent run remain unmet. No real cleanup PR, merge, deployment or archive is claimed.
+
+QA reproduced two additional demo bugs and fixed them: reconnecting anonymously after an identified session retained the old identity, and a malformed local HTTP request target crashed the server. Each connection now uses a new SDK instance; overlapping connects are blocked and recover after failure. Malformed URLs return HTTP 400 without stopping the allowlisted localhost server. New regressions exercise context changes, concurrency/failure and malformed requests. Real Cloud browser sequence was re-run: anonymous Experimental pricing, test-identity Standard pricing, cleared-identity Experimental pricing.
+
+Fresh Python: 42 ran, 40 passed, 2 local-only live checks skipped. Synthetic checks: 2 passed. Node demo tests: 9 passed. Separate Cloud SDK: 1 passed, no skip. npm production audit: zero known vulnerabilities at this check, not proof of no vulnerabilities. The staged hackathon form is unsubmitted; compliant YouTube/Loom hosting is still pending.
