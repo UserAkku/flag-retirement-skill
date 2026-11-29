@@ -173,13 +173,17 @@ def collect(feature, env=None, timeout=30, extended=False):
                 break
             visited.add(next_page)
             page = read_api(path + "?" + urlencode({"page": next_page, "page_size": 100}))
+            # Keep identifiable positive rows even if this page's metadata is
+            # malformed or changes its count. Bad metadata blocks completeness,
+            # not the independently observed warning about a target experiment.
+            if isinstance(page, dict) and isinstance(page.get("results"), list):
+                all_experiments.extend(page["results"])
             if not isinstance(page, dict) or type(page.get("count")) is not int or page["count"] < 0 or not isinstance(page.get("results"), list) or "next" not in page:
                 break
             if expected_count is None:
                 expected_count = page["count"]
             if page["count"] != expected_count:
                 break
-            all_experiments.extend(page["results"])
             next_url = page["next"]
             if next_url is None:
                 complete = len(all_experiments) == expected_count
