@@ -21,3 +21,4 @@ jobs:
         working-directory: demo
       - run: npm test
         working-directory: demo
+      - run: node --test evaluations/cloud-controlled/app.test.mjs
