@@ -23,7 +23,12 @@ def override_count(value):
 
 def valid_api_url(value):
     try:
+        # urlsplit normalizes away some leading/control characters. Reject them
+        # before parsing so the validated URL is exactly the one passed to CLI.
+        if not isinstance(value, str) or any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in value):
+            return False
         parsed = urlsplit(value)
+        parsed.port  # Validate numeric port syntax and range, even for HTTPS.
         hostname = parsed.hostname
         if not hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
             return False
