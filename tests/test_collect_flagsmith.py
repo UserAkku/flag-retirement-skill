@@ -270,5 +270,21 @@ class CollectorTests(unittest.TestCase):
             self.assertFalse(valid_api_url(value), value)
 
 
+    def test_url_normalization_and_invalid_ports_fail_before_cli_execution(self):
+        bad_urls = [" https://host.example", "https://host.ex\nample",
+                    "https://host.example:bad", "https://host.example:65536",
+                    "https://host.example\t", "\x00https://host.example",
+                    "https://host.example/\x7f", None, 123]
+        for value in bad_urls:
+            with self.subTest(value=value):
+                self.assertFalse(valid_api_url(value))
+                self.env["FLAGSMITH_API_URL"] = value
+                with patch("collect_flagsmith.subprocess.run") as run:
+                    self.assertEqual(collect("test_flag", self.env)["status"], "unavailable")
+                    run.assert_not_called()
+        for value in ("https://host.example:443", "http://localhost:8000"):
+            self.assertTrue(valid_api_url(value))
+
+
 if __name__ == "__main__":
     unittest.main()
