@@ -177,3 +177,28 @@ decision has been requested but is not yet granted. No archive or deletion has
 occurred. This now demonstrates a real reviewer-applied code cleanup, actual PR
 and merge, and bounded local test deployment. It still does not establish a
 portable autonomous live-agent workflow or production consumer safety.
+
+
+## Separate archive completed at 14:50 IST
+
+After the owner delegated the remaining disposable-demo decision, the exact
+project-wide archive was selected for checkout_release_demo, feature 308864 in
+project 57029. All relevant configuration reads were repeated immediately
+before action and matched the prior unarchived snapshot without drift. The
+credential was still matched to admin metadata; the my-permissions endpoints
+remained unavailable for that master-key identity and were not claimed passed.
+The two declared consumers were freshly recreated at the exact merged revision,
+returned Fast checkout over HTTP and were stopped. No executable target
+references remained in the sandbox app/tests. This is bounded constructed scope,
+not discovery of unknown internet consumers or a production rollout.
+
+The official CLI command feature update checkout_release_demo --archive
+succeeded. Feature-get CLI output omits the archive property, so verification
+used the exact project-feature management API: is_archived was false before and
+true after. Readback timestamp: 2026-11-29T09:20:15.591438Z. No permanent deletion
+was performed. Archive remains distinct from stopping SDK evaluation and does
+not restore removed fallback/rollback behavior.
+
+This closes the reviewer-applied controlled Cloud lifecycle through archive.
+It does not establish a separately invoked autonomous live coding-agent run,
+general token efficiency, customer production safety or hackathon submission.
