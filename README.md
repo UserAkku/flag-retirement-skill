@@ -30,7 +30,7 @@ Flagsmith already provides stale flags, analytics and code references. This proj
 | [Evidence checklist](scripts/assess_evidence.py) | Rejects missing or contradictory caller assertions | Does not fetch or authenticate evidence or approval |
 | [Browser demo](demo/README.md) | Real SDK context, identity targeting and operational flag examples | A single context is not all-consumer coverage |
 | [Synthetic agent fixture](evaluations/synthetic-positive/README.md) | Reproducible controlled positive/negative agent exercises | Mock CLI data and simulated approval, explicitly not live evidence |
-| [Cloud sandbox](evaluations/cloud-controlled/README.md) | A localhost-only application using real disposable Cloud environments | Real PR/merge and both local releases verified; archive pending |
+| [Cloud sandbox](evaluations/cloud-controlled/README.md) | A localhost-only application using real disposable Cloud environments | Real PR/merge, both local releases and separate archive readback verified |
 | [Evidence reports](STATUS.md) | Commands, outcomes, failures, boundaries and remaining gaps | Read each report's date and scope |
 
 ## Supported cleanup scope
@@ -171,7 +171,7 @@ The live Cloud run also exposed an onboarding-created multivariate feature. The 
 - **Synthetic coding-agent positives:** actual code edits and tests under mocked evidence and simulated approval. [First run](docs/simulated-agent-positive.md), [second run](docs/simulated-agent-positive-second-run.md).
 - **Planning-only evaluations:** agent stopped with unknown evidence and no mutation. [Report](docs/planning-evaluation.md).
 
-A complete independently invoked live coding-agent cleanup through actual PR, merge, every declared deployment and separate archive is **not yet verified**. The Cloud sandbox now has a reviewer-applied cleanup, real PR/merge and both localhost releases verified. Its separate archive decision remains pending. Do not present a simulation or local test process as a customer deployment.
+A complete independently invoked live coding-agent cleanup through actual PR, merge, every declared deployment and separate archive is **not yet verified**. Reviewer-applied Cloud cleanup through separate archive is now verified for the constructed localhost scope. The Cloud sandbox now has a reviewer-applied cleanup, real PR/merge and both localhost releases verified. Its separate project-wide archive was verified by API readback at 14:50 IST after fresh checks and the owner's decision delegation. Do not present a simulation or local test process as a customer deployment.
 
 ## Token measurement, without a savings claim
 
