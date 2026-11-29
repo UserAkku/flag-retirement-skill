@@ -1,18 +1,29 @@
 <!doctype html>
 <html lang="en">
-  <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flag retirement demo</title></head>
-  <body>
-    <h1>Flag retirement demo</h1>
-    <p>This page uses the real Flagsmith browser SDK. Use an isolated test environment only.</p>
-    <form id="settings">
-      <label>Public SDK environment key <input name="environment" required autocomplete="off"></label><br>
-      <label>Flags API URL <input name="api" value="http://localhost:8000/api/v1/" required type="url"></label><br>
-      <label>Optional demo identity <input name="identity" autocomplete="off"></label><br>
-      <button>Connect</button>
-    </form>
-    <p id="status" role="status">Not connected.</p>
-    <ul id="result"></ul>
-    <script src="/flagsmith.js"></script>
-    <script type="module" src="/browser.js"></script>
-  </body>
-</html>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flag Retirement / SDK workspace</title>
+<style>
+:root{color-scheme:light;--paper:#f6f5f1;--ink:#242820;--muted:#697063;--line:#dcded5;--accent:#38583d}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5vw}.brand{font-weight:650;letter-spacing:-.04em;font-size:20px}.brand i{display:inline-block;width:13px;height:18px;border:2px solid var(--accent);border-right-width:6px;margin-right:12px;vertical-align:-2px}.tag,.eyebrow{font:11px/1.4 ui-monospace,SFMono-Regular,monospace;letter-spacing:.09em;text-transform:uppercase}.tag{border:1px solid var(--line);padding:6px 10px;color:var(--muted)}main{max-width:1180px;margin:auto;padding:54px 40px}.eyebrow{color:var(--accent);margin:0 0 14px}h1{font:normal 48px/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.045em;margin:0 0 16px}.intro{max-width:650px;color:var(--muted);font-size:16px;margin:0 0 40px}.workspace{display:grid;grid-template-columns:1fr 1.05fr;border:1px solid var(--line);background:#fff;min-height:380px}.settings,.evaluation{padding:30px}.settings{border-right:1px solid var(--line)}.section-head{display:flex;gap:12px;align-items:baseline;margin-bottom:24px}.num{font:12px ui-monospace,monospace;color:var(--muted)}h2{font-size:17px;font-weight:600;margin:0;letter-spacing:-.02em}label{display:block;font-size:12px;font-weight:600;margin:18px 0 0}input{display:block;width:100%;font:13px/1.4 ui-monospace,monospace;color:var(--ink);border:1px solid #c9cec2;background:#fcfcfa;border-radius:3px;padding:11px 12px;margin-top:7px}input:focus{outline:2px solid #9bb397;outline-offset:2px}input[name=environment]{-webkit-text-security:disc}button{font:600 13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:12px 18px;background:var(--accent);color:white;border:1px solid var(--accent);border-radius:3px;cursor:pointer;margin-top:24px}button:hover{background:#29462e}button:disabled{opacity:.55;cursor:wait}.hint{font-size:11px;color:var(--muted);margin:9px 0 0}#status{font-size:12px;color:var(--muted);padding:0 0 18px;border-bottom:1px solid var(--line);min-height:49px}#result{padding:0;list-style:none;margin:0;counter-reset:flags}#result:empty:after{content:"No evaluation yet. Connect a disposable environment to inspect its current SDK context.";display:block;padding-top:36px;color:#858b7e;font-size:14px;max-width:340px}#result li{counter-increment:flags;display:flex;align-items:center;gap:20px;border-bottom:1px solid var(--line);padding:21px 0;font-size:19px;font-weight:500;letter-spacing:-.025em}#result li:before{content:"0" counter(flags);font:11px ui-monospace,monospace;color:var(--muted)}footer{display:flex;justify-content:space-between;gap:30px;padding-top:23px;font-size:11px;color:var(--muted)}footer p{margin:0;max-width:610px}a{color:inherit;text-underline-offset:4px}@media(max-width:760px){header{padding:0 24px}.tag{font-size:9px}main{padding:35px 24px}h1{font-size:38px}.workspace{grid-template-columns:1fr}.settings{border-right:0;border-bottom:1px solid var(--line)}.settings,.evaluation{padding:24px}footer{display:block}footer p{margin-bottom:12px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><i aria-hidden="true"></i>Flag Retirement</div><span class="tag">Local test workspace</span></header>
+<main>
+<p class="eyebrow">01 / SDK observation</p>
+<h1>One flag. More than one context.</h1>
+<p class="intro">Inspect real SDK behavior before proposing a cleanup. An environment default is an observation, not a retirement decision.</p>
+<div class="workspace">
+<section class="settings"><div class="section-head"><span class="num">01</span><h2>Connection</h2></div>
+<form id="settings">
+<label>Public SDK environment key<input name="environment" required autocomplete="off" spellcheck="false"></label>
+<label>Flags API URL<input name="api" value="http://localhost:8000/api/v1/" required type="url" spellcheck="false"></label>
+<label>Optional demo identity<input name="identity" autocomplete="off" placeholder="Leave empty for anonymous" spellcheck="false"></label>
+<button>Connect</button><p class="hint">Public SDK key only. Never enter a management token.</p>
+</form></section>
+<section class="evaluation" aria-label="SDK evaluation"><div class="section-head"><span class="num">02</span><h2>Current context</h2></div><p id="status" role="status">Not connected.</p><ul id="result"></ul></section>
+</div>
+<footer><p>Real Flagsmith browser SDK. Use an isolated test environment and synthetic identities only. Results describe this SDK context, not every user or environment.</p><p><a href="https://github.com/UserAkku/flag-retirement-skill">Source & evidence</a></p></footer>
+</main>
+<script src="/flagsmith.js"></script><script type="module" src="/browser.js"></script>
+</body></html>
