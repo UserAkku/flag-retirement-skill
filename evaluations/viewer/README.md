@@ -7,8 +7,8 @@ No SDK keys or management credentials are used.
 The three allowlisted commands show the historical merged sandbox diff, run
 current offline sandbox tests, and reproduce the exact merged application from
 Git into a temporary local release. The last check starts two localhost-only
-processes, reads behavior/revision over HTTP, and stops them. It fails if ports
-4281/4282 are busy or expected history is unavailable. It is not a production
+processes, reads behavior/revision over HTTP, and stops them. Each process reports its own OS-assigned port, so unrelated listeners cannot
+supply the readback. It fails if expected history is unavailable. It is not a production
 deployment, universal consumer discovery or archive tool. Diff/release are bound
 to the real cleanup merge 9cfb1b0, not invented from UI labels.
 
