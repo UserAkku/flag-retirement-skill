@@ -100,7 +100,7 @@ npm test --prefix demo
 node --test evaluations/cloud-controlled/app.test.mjs
 ```
 
-The first suite includes opt-in local-only live checks that skip without the required setup. The demo unit tests and synthetic fixture do not contact Flagsmith. The separate Cloud sandbox suite is not yet part of the main CI workflow. Do not relabel skipped or mocked checks as live passes.
+The first suite includes opt-in local-only live checks that skip without the required setup. The demo unit tests and synthetic fixture do not contact Flagsmith. The Cloud sandbox suite also runs in CI. Do not relabel skipped or mocked checks as live passes.
 
 ### 3. Install the skill in your coding agent
 
@@ -152,7 +152,7 @@ Snapshot: 29 November 2026. Current evidence is in [STATUS.md](STATUS.md) and th
 
 | Check | Observed result | What it does not prove |
 | --- | --- | --- |
-| Python suite | 42 ran, 40 passed, 2 local-only live skips | Skips are not live validation |
+| Python suite | 48 ran, 46 passed, 2 local-only live skips | Skips are not live validation |
 | Synthetic fixture checks | 2 passed | Real configuration or deployment |
 | Demo Node suite | 9 passed | All integration edge cases or production reliability |
 | Separate real Cloud SDK check | 1 passed, no skip | Every identity or every consumer |
@@ -210,6 +210,8 @@ local processes afterward. Never expose it through a public tunnel.
 See [viewer setup and boundaries](evaluations/viewer/README.md).
 
 ## Further reading
+
+Read the [latest end-to-end audit](docs/final-audit.md) for the requirements matrix, ranked fixes and remaining gaps.
 
 Start with the [implementation plan](IMPLEMENTATION_PLAN.md), [current status](STATUS.md), [collector](docs/collector.md) and [checklist contract](scripts/EVIDENCE.md). For deeper reproduction, see [local demo setup](docs/local-demo-setup.md), [integration results](docs/integration-results.md), [Cloud evidence](docs/cloud-evaluation.md) and [demo runbook](docs/demo-runbook.md).
 
