@@ -152,3 +152,15 @@ in the collector, malformed archive fingerprint acceptance, and fixed-port
 readback ambiguity in the evidence viewer. New regressions exercise actual
 release process teardown and permitted same-origin POST execution. No archive,
 video-host upload or hackathon submission was performed by this audit.
+
+
+## Controlled separate archive verified, 29 November 14:50 IST
+
+The owner delegated the disposable decision after the separate archive question.
+Fresh configuration matched prior evidence; two exact-merge local releases
+returned Fast and stopped. Official CLI archived checkout_release_demo in the
+exact disposable project; project-feature API readback verified is_archived true
+at 09:20:15Z. No permanent deletion. See cloud-evaluation.md for limits. This
+closes the reviewer-applied controlled lifecycle, not an independent autonomous
+live-agent positive or a production rollout. Final video and submission still
+require their own truthful result/authority checks.
