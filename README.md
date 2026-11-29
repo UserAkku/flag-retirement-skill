@@ -200,6 +200,15 @@ docs/                           Setup, evaluation evidence, measurements and lim
 .github/workflows/checks.yml    Offline CI
 ```
 
+## Evidence workbench UI
+
+Run `python3 evaluations/viewer/server.py`, then open `http://127.0.0.1:4290`.
+This local-only workbench runs a fixed allowlist of actual diff/test/release checks.
+It requires Python, Node and repository history, but no SDK or management key.
+The release check reproduces the exact historical merge from Git and stops its
+local processes afterward. Never expose it through a public tunnel.
+See [viewer setup and boundaries](evaluations/viewer/README.md).
+
 ## Further reading
 
 Start with the [implementation plan](IMPLEMENTATION_PLAN.md), [current status](STATUS.md), [collector](docs/collector.md) and [checklist contract](scripts/EVIDENCE.md). For deeper reproduction, see [local demo setup](docs/local-demo-setup.md), [integration results](docs/integration-results.md), [Cloud evidence](docs/cloud-evaluation.md) and [demo runbook](docs/demo-runbook.md).
