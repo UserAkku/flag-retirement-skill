@@ -326,5 +326,28 @@ class CollectorTests(unittest.TestCase):
         self.assertTrue(any("target experiment is not completed" in b for b in result["blockers"]))
 
 
+    def test_multivariate_and_remote_values_are_blockers_without_leaking_values(self):
+        for extra in ({"type": "multivariate"}, {"variants": [{"value": "SECRET_VARIANT"}]},
+                      {"default_value": "SECRET_VALUE"}, {"default_value": False}, {"default_value": 0}):
+            self.env["FAKE_FEATURE"] = json.dumps({"id": 123, "name": "test_flag", **extra})
+            with self.subTest(extra=extra):
+                result = collect("test_flag", self.env)
+                self.assertEqual(result["status"], "partial")
+                self.assertTrue(any("multivariate" in b or "non-null feature value" in b for b in result["blockers"]))
+                self.assertNotIn("SECRET", json.dumps(result))
+        self.env["FAKE_FEATURE"] = json.dumps({"id": 123, "name": "test_flag", "type": "multivariate"})
+        self.env["FAKE_FLAG"] = "invalid"
+        result = collect("test_flag", self.env)
+        self.assertEqual(result["status"], "unavailable")
+        self.assertTrue(result["observations"]["reported_multivariate_configuration"])
+
+    def test_standard_type_does_not_certify_boolean_completeness(self):
+        self.env["FAKE_FEATURE"] = json.dumps({"id": 123, "name": "test_flag", "type": "standard", "variants": [], "default_value": None})
+        result = collect("test_flag", self.env)
+        self.assertEqual(result["status"], "partial")
+        self.assertNotIn("reported_multivariate_configuration", result["observations"])
+        self.assertNotIn("eligible", result)
+
+
 if __name__ == "__main__":
     unittest.main()
