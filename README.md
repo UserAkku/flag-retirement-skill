@@ -30,7 +30,7 @@ Flagsmith already provides stale flags, analytics and code references. This proj
 | [Evidence checklist](scripts/assess_evidence.py) | Rejects missing or contradictory caller assertions | Does not fetch or authenticate evidence or approval |
 | [Browser demo](demo/README.md) | Real SDK context, identity targeting and operational flag examples | A single context is not all-consumer coverage |
 | [Synthetic agent fixture](evaluations/synthetic-positive/README.md) | Reproducible controlled positive/negative agent exercises | Mock CLI data and simulated approval, explicitly not live evidence |
-| [Cloud sandbox](evaluations/cloud-controlled/README.md) | A localhost-only application using real disposable Cloud environments | Currently baseline-tested; no completed lifecycle claimed |
+| [Cloud sandbox](evaluations/cloud-controlled/README.md) | A localhost-only application using real disposable Cloud environments | Real PR/merge and both local releases verified; archive pending |
 | [Evidence reports](STATUS.md) | Commands, outcomes, failures, boundaries and remaining gaps | Read each report's date and scope |
 
 ## Supported cleanup scope
@@ -157,7 +157,7 @@ Snapshot: 29 November 2026. Current evidence is in [STATUS.md](STATUS.md) and th
 | Demo Node suite | 9 passed | All integration edge cases or production reliability |
 | Separate real Cloud SDK check | 1 passed, no skip | Every identity or every consumer |
 | Real browser identity reset | Anonymous, identity, cleared identity behaved correctly | Universal targeting coverage |
-| Cloud sandbox baseline | 3 offline passes; real SDK and HTTP Fast response in both test environments | Cleanup, merge, deployment or archival completion |
+| Cloud sandbox baseline | 3 offline passes; real SDK baseline, merged cleanup and both local release responses verified | Public/customer deployment or archival completion |
 | GitHub Actions | Offline checks passed for published checkpoints | Live tests or all-consumer deployment |
 
 Fresh QA reproduced and fixed two actual defects: identity context could carry over after clearing the identity field, and a malformed local request target could crash the demo server. Regression tests cover both, concurrent connection attempts and recovery after SDK init failure. Passing tests are bounded evidence, not a claim that no other bugs exist.
@@ -171,7 +171,7 @@ The live Cloud run also exposed an onboarding-created multivariate feature. The 
 - **Synthetic coding-agent positives:** actual code edits and tests under mocked evidence and simulated approval. [First run](docs/simulated-agent-positive.md), [second run](docs/simulated-agent-positive-second-run.md).
 - **Planning-only evaluations:** agent stopped with unknown evidence and no mutation. [Report](docs/planning-evaluation.md).
 
-A complete independently invoked live coding-agent cleanup through actual PR, merge, every declared deployment and separate archive is **not yet verified**. The new Cloud sandbox remains before its exact cleanup decision. Do not present a simulation or local test process as a customer deployment.
+A complete independently invoked live coding-agent cleanup through actual PR, merge, every declared deployment and separate archive is **not yet verified**. The Cloud sandbox now has a reviewer-applied cleanup, real PR/merge and both localhost releases verified. Its separate archive decision remains pending. Do not present a simulation or local test process as a customer deployment.
 
 ## Token measurement, without a savings claim
 
